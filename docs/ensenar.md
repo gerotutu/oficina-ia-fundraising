@@ -4,7 +4,7 @@ Pedí que cada participante elija una decisión de su trabajo. Para practicar si
 
 | Minutos | Qué hace la persona | Qué comprueba el grupo |
 | --- | --- | --- |
-| 0–3 | En el asistente elegido, pide «Instalá este proyecto y configuremos mi sistema operativo» con el enlace. Elige la carpeta y indica qué fuentes permite usar su organización en esa cuenta y trae un archivo, un audio o una respuesta. | Recibe una pregunta que podría cambiar la decisión y sabe dónde revisar las políticas y hacer el opt-out. |
+| 0–3 | Comparte el enlace en su asistente y cuenta qué quiere resolver. Cuando el asistente se lo pregunta, indica qué materiales permite su organización en esa cuenta. Puede empezar con archivos, voz o conversación. | Recibe una pregunta que podría cambiar la decisión y sabe dónde revisar las políticas y hacer el opt-out. |
 | 3–7 | Abre el primer hallazgo y corrige una interpretación con su voz o por escrito. | Distingue si la corrección vale para este caso o cambia un acuerdo del equipo. |
 | 7–11 | Contrasta con la página de donación ficticia y cuenta qué sistemas usa su equipo. | Distingue un hecho de una hipótesis y sabe quién puede confirmar cada dato. |
 | 11–15 | Elige una oportunidad y encarga una pieza para una persona y una decisión concretas. | Puede explicar qué aporta cada conexión y avanzar con un export si corresponde. |

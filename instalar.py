@@ -5,13 +5,21 @@ from contextlib import contextmanager
 import hashlib
 import os
 from pathlib import Path
+import re
+import shutil
 import stat
+import subprocess
 import tempfile
 
 
 REPO = Path(__file__).resolve().parent
 PRODUCTO = "Sistema operativo para fundraisers"
 KIT_ANTERIOR = "Oficina IA"
+COMMIT_INICIAL_KIT = "d8abeb159cb387a3525ab41c32a44eb6c72b9dcf"
+REMOTO_KIT = re.compile(
+    r"(?:(?:https?|ssh|git)://(?:[^/@]+@)?(?:ssh\.)?github\.com(?::\d+)?/|(?:[^@/:]+@)?github\.com:)"
+    r"gerotutu/(?:sistema-operativo-para-fundraisers|oficina-ia-fundraising)(?:\.git)?/?", re.I
+)
 NOMBRE_BITACORA = "Bitácora de fundraising.md"
 ENTRADAS = ("AGENTS.md", "CLAUDE.md")
 REFERENCIA = f"""# {PRODUCTO}
@@ -72,7 +80,8 @@ Antes de cada encargo, releé los acuerdos que siguen vigentes. Incorporá una
 regla reutilizable cuando el equipo la confirme. Registrá a qué trabajos se
 aplica, quién la validó, qué fuente la respalda y hasta cuándo rige o se revisa.
 Para fuentes sensibles, registrá solo categorías, cuenta o entorno autorizado,
-quién decide ese permiso y cuándo revisarlo. Conservá los datos privados en su origen.
+quién decide ese permiso y cuándo revisarlo. En la bitácora basta con referenciar
+la fuente; usá su contenido sensible en el entorno y con el alcance que autorice el equipo.
 Las decisiones de un solo encargo quedan en su registro, más abajo.
 
 ## Decisión y responsable
@@ -122,6 +131,59 @@ def tipo(ruta):
     if stat.S_ISREG(info.st_mode):
         return "archivo"
     raise ValueError(f"El tipo de archivo en {ruta} requiere revisión.")
+
+
+def es_checkout_del_kit(raiz):
+    marca = raiz / ".git"
+    if not marca.exists():
+        return False
+    if (raiz / "PROMPT.md").is_file() and (raiz / "evidencia" / "rea" / "fixture" / "reanudar.js").is_file():
+        return True
+    # En un worktree, .git identifica su directorio administrativo y commondir
+    # apunta al repositorio donde se guarda la configuración de los remotos.
+    directorio = marca
+    if marca.is_file():
+        prefijo, _, ubicacion = marca.read_text(encoding="utf8").strip().partition(":")
+        if prefijo != "gitdir" or not ubicacion.strip():
+            raise ValueError(f"No se pudo identificar el worktree en {raiz}.")
+        directorio = raiz / ubicacion.strip()
+    comun = directorio
+    if (directorio / "commondir").is_file():
+        comun = directorio / (directorio / "commondir").read_text(encoding="utf8").strip()
+    git = shutil.which("git")
+    entorno = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    entorno.update(GIT_NO_LAZY_FETCH="1", GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0")
+    for config in (comun / "config", directorio / "config.worktree"):
+        if not config.is_file():
+            continue
+        if git:
+            lectura = subprocess.run([git, "-C", str(raiz), "config", "--file", str(config), "--includes",
+                                      "--get-regexp", r"^remote\..*\.url$"],
+                                     capture_output=True, env=entorno)
+            if lectura.returncode not in (0, 1):
+                raise ValueError(f"No se pudo comprobar la identidad Git de {raiz}.")
+            urls = [linea.partition(" ")[2] for linea in lectura.stdout.decode("utf8", errors="replace").splitlines()]
+        else:
+            # Las instalaciones sin Git también reconocen los remotos configurados
+            # directamente en el archivo compartido de un clon o worktree.
+            urls = []
+            es_remoto = False
+            for linea in config.read_text(encoding="utf8").splitlines():
+                linea = linea.strip()
+                if linea.startswith("["):
+                    es_remoto = re.match(r'^\[remote(?:\s+"|\.)', linea, re.I) is not None
+                elif es_remoto:
+                    clave, _, valor = linea.partition("=")
+                    if clave.strip().lower() == "url":
+                        urls.append(valor)
+        if any(REMOTO_KIT.fullmatch(url.strip().strip('"')) for url in urls):
+            return True
+    if git and (directorio / "HEAD").is_file():
+        # Un clon local o fork puede tener otro remoto y conservar el historial.
+        historia = subprocess.run([git, "-C", str(raiz), "merge-base", "--is-ancestor", COMMIT_INICIAL_KIT, "HEAD"],
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=entorno)
+        return historia.returncode == 0
+    return False
 
 
 def revisar_archivo(ruta, esperado):
@@ -199,8 +261,7 @@ def instalar(argumento, entradas_locales=False, actualizar_metodo=False):
     for ruta in [*reversed(destino.parents), destino]:
         if tipo(ruta) == "archivo":
             raise ValueError(f"Se esperaba una carpeta en {ruta}.")
-        if ((ruta / ".git").exists() and (ruta / "PROMPT.md").is_file()
-                and (ruta / "evidencia" / "rea" / "fixture" / "reanudar.js").is_file()):
+        if es_checkout_del_kit(ruta):
             raise ValueError("Esta ubicación parece un checkout del kit. Elegí la carpeta privada del equipo.")
 
     with turno_de_instalacion(destino):

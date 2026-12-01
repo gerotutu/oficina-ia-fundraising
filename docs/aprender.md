@@ -1,6 +1,6 @@
 # Tu primera tarde con el sistema operativo para fundraisers
 
-Abrí una conversación en tu asistente y dale el enlace de este repo junto con «Instalá este proyecto y configuremos mi sistema operativo». Si ya tenés una carpeta de tu organización, decile cuál es. La primera decisión la traés vos. Puede ser tan concreta como «¿conviene volver a hacer la feria o dedicar el viernes a revisar los aportes mensuales?».
+Compartí el enlace del proyecto en tu asistente y contale, con tus palabras, en qué querés que te acompañe. Si ya tenés una carpeta de tu organización, decile cuál es. La primera decisión la traés vos. Puede ser tan concreta como «¿conviene volver a hacer la feria o dedicar el viernes a revisar los aportes mensuales?».
 
 ## Empezá como te resulte más fácil
 
@@ -16,7 +16,7 @@ Podés combinar las tres entradas. Antes de usar archivos sensibles, acordá con
 
 **ChatGPT o Claude web.** Abrí un proyecto privado y compartí el enlace de este sistema. Contá qué necesitás. El asistente recupera el método, entiende cómo trabaja tu equipo y prepara sus instrucciones. Cuando te lo pida, elegí tu carpeta de Drive o los archivos permitidos. Si tu cuenta solo puede leer, el asistente te entrega la bitácora y la pieza listas para guardar. Al volver, elegí la bitácora vigente como fuente si el nuevo chat todavía no la ve. [Proyectos en ChatGPT](https://help.openai.com/es-es/articles/10169521-projects-in-chatgpt) · [Proyectos en Claude](https://support.claude.com/en/articles/9517075-what-are-projects)
 
-**Codex, Claude Code y Antigravity.** Abrí tu carpeta privada en la aplicación o iniciá la CLI desde esa carpeta. Dale la frase y el enlace del README. El asistente instala el método y te propone la primera tarea. Si encuentra un sistema ya armado, debe reconocer su índice y preguntarte dónde continuar. En una instalación nueva, Codex y Claude Code reciben una referencia local al método cuando volvés a abrir esa carpeta. En un proyecto con reglas previas, el asistente las conserva y te ayuda a encontrar la bitácora vigente. [Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex) · [Claude Code](https://code.claude.com/docs/en/quickstart) · [Antigravity](https://antigravity.google/docs/cli/headless/)
+**Codex, Claude Code y Antigravity.** Abrí tu carpeta privada en la aplicación o iniciá la CLI desde esa carpeta. Compartí el enlace del proyecto y contale para qué lo querés usar. El asistente instala el método y te propone la primera tarea. Si encuentra un sistema ya armado, debe reconocer su índice y preguntarte dónde continuar. En una instalación nueva, Codex y Claude Code reciben una referencia local al método cuando volvés a abrir esa carpeta. En un proyecto con reglas previas, el asistente las conserva y te ayuda a encontrar la bitácora vigente. [Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex) · [Claude Code](https://code.claude.com/docs/en/quickstart) · [Antigravity](https://antigravity.google/docs/cli/headless/)
 
 **Claude Desktop.** En Chat podés trabajar con un proyecto y adjuntos. En Cowork podés elegir la carpeta local a la que querés dar acceso, si tu cuenta ofrece ese modo. Comprobá que el asistente pueda leer un archivo concreto y reabrir un cambio acordado en el destino. [Cowork](https://support.claude.com/en/articles/13345190-getting-started-with-cowork)
 
@@ -32,4 +32,4 @@ Elegí **para quién es la pieza, qué debe poder hacer con ella y quién la rev
 
 Abrí la pieza y la bitácora en el destino que acordaste. Si el chat puede leer pero no escribir, pedile ambos textos completos. Guardalos vos en la carpeta y devolvé sus enlaces o confirmá el guardado. Si una escritura queda en duda, buscá primero el ID del trabajo para evitar otro archivo con el mismo contenido.
 
-En una conversación nueva decí «Retomemos desde esta bitácora» y pasale su enlace o archivo. Comprobá que recuperó el encargo, quién sigue y qué versión de la pieza abrió. Si cambiaste de herramienta, volvé a habilitar el destino o aportá la copia vigente. El acceso depende de tu sesión y de los permisos de tu organización.
+En una conversación nueva, traé el próximo encargo. Si tu asistente necesita recuperar la bitácora, compartile su enlace o archivo. Comprobá que recuperó el encargo, quién sigue y qué versión de la pieza abrió. Si cambiaste de herramienta, volvé a habilitar el destino o aportá la copia vigente. El acceso depende de tu sesión y de los permisos de tu organización.
