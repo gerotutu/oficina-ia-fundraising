@@ -38,10 +38,11 @@ class Instalacion(unittest.TestCase):
         self.assertEqual(metodo.read_bytes(), (RAIZ / "PROMPT.md").read_bytes())
         self.assertIn("Fuentes/", guia.read_text(encoding="utf8"))
         self.assertIn("primer control", equipo.read_text(encoding="utf8"))
+        self.assertIn("## Acuerdo de trabajo del equipo", equipo.read_text(encoding="utf8"))
         equipo.write_bytes(b"El equipo eligio la conciliacion.")
         entradas = [self.destino / nombre for nombre in ("AGENTS.md", "CLAUDE.md")]
         for entrada in entradas:
-            self.assertIn("Abrí mi sistema operativo para fundraisers", entrada.read_text(encoding="utf8"))
+            self.assertIn("Acuerdo de trabajo del equipo", entrada.read_text(encoding="utf8"))
             self.assertIn("Sistema operativo para fundraisers/metodo.md", entrada.read_text(encoding="utf8"))
             self.assertIn("bitácora vigente", entrada.read_text(encoding="utf8"))
         fechas = {p: p.stat().st_mtime_ns for p in (equipo, metodo, guia, *entradas)}
@@ -95,6 +96,72 @@ class Instalacion(unittest.TestCase):
             self.skipTest("El host no permite crear enlaces simbólicos.")
         self.assertNotEqual(ejecutar(self.destino / "proyecto").returncode, 0)
         self.assertEqual(list(fuera.iterdir()), [])
+
+    def test_identidad_del_remoto_con_archivos_renombrados(self):
+        for i, url in enumerate(("https://github.com/gerotutu/sistema-operativo-para-fundraisers.git",
+                                 "git@github.com:gerotutu/oficina-ia-fundraising.git",
+                                 "ssh://git@github.com:22/gerotutu/sistema-operativo-para-fundraisers")):
+            with self.subTest(url=url):
+                raiz = self.base / f"checkout-{i}"
+                admin = raiz / ".git"
+                admin.mkdir(parents=True)
+                (admin / "config").write_text(f'[remote "upstream"]\n url = {url}\n', encoding="utf8")
+                privado = raiz / "archivo-renombrado.txt"
+                privado.write_bytes(b"Documento del equipo.")
+                futuro = raiz / "Todavia inexistente" / "equipo"
+                for destino in (raiz, futuro):
+                    resultado = ejecutar(destino)
+                    self.assertNotEqual(resultado.returncode, 0, resultado.stdout)
+                    self.assertIn(b"checkout del kit", resultado.stderr)
+                sin_git = subprocess.run([*COMANDO, str(futuro)], capture_output=True, env={**os.environ, "PATH": ""})
+                self.assertIn(b"checkout del kit", sin_git.stderr)
+                self.assertEqual({p.name for p in raiz.iterdir()}, {".git", privado.name})
+                self.assertEqual(privado.read_bytes(), b"Documento del equipo.")
+
+    def test_worktree_con_directorio_git_compartido(self):
+        raiz = self.base / "checkout vinculado"
+        raiz.mkdir()
+        comun = self.base / "git compartido"
+        admin = comun / "worktrees" / "equipo"
+        admin.mkdir(parents=True)
+        (comun / "objects").mkdir()
+        (comun / "refs").mkdir()
+        (comun / "HEAD").write_text("ref: refs/heads/main\n", encoding="ascii")
+        (admin / "HEAD").write_text("ref: refs/heads/equipo\n", encoding="ascii")
+        (admin / "gitdir").write_text(str(raiz / ".git") + "\n", encoding="utf8")
+        (raiz / ".git").write_text("gitdir: ../git compartido/worktrees/equipo\n", encoding="utf8")
+        (admin / "commondir").write_text("../..\n", encoding="utf8")
+        config = comun / "config"
+        config.write_text('[remote "origin"]\n url = git@github.com:gerotutu/sistema-operativo-para-fundraisers.git\n',
+                          encoding="utf8")
+        for destino in (raiz, raiz / "un equipo"):
+            resultado = ejecutar(destino)
+            self.assertNotEqual(resultado.returncode, 0)
+            self.assertIn(b"checkout del kit", resultado.stderr)
+        self.assertEqual(list(raiz.iterdir()), [raiz / ".git"])
+        # Un repositorio ajeno de nombre parecido sigue siendo un destino válido.
+        config.write_text('[remote "origin"]\n url = https://github.com/otra-organizacion/sistema-operativo-para-fundraisers.git\n',
+                          encoding="utf8")
+        resultado = ejecutar(raiz)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertEqual({p.name for p in raiz.iterdir()}, {".git", "Sistema operativo para fundraisers"})
+
+    @unittest.skipUnless(shutil.which("git"), "Requiere el historial del kit para comprobar un fork por ascendencia.")
+    def test_fork_con_remoto_local_y_sin_centinelas(self):
+        objetos = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-path", "objects"],
+                                 cwd=RAIZ, capture_output=True, text=True)
+        if objetos.returncode:
+            self.skipTest("La prueba de ascendencia necesita los objetos Git del kit.")
+        admin = self.destino / ".git"
+        (admin / "objects" / "info").mkdir(parents=True)
+        (admin / "refs").mkdir()
+        (admin / "objects" / "info" / "alternates").write_bytes(objetos.stdout.strip().encode("utf8") + b"\n")
+        (admin / "HEAD").write_text("d8abeb159cb387a3525ab41c32a44eb6c72b9dcf\n", encoding="ascii")
+        (admin / "config").write_text('[remote "origin"]\n url = ../un-fork-local\n', encoding="ascii")
+        resultado = ejecutar(self.destino / "equipo")
+        self.assertNotEqual(resultado.returncode, 0)
+        self.assertIn(b"checkout del kit", resultado.stderr)
+        self.assertEqual(list(self.destino.iterdir()), [admin])
 
     def test_carpetas_de_sesion_y_repo_preexistente(self):
         for cliente in (".claude", ".codex"):
@@ -177,7 +244,7 @@ class Instalacion(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("git"), "Requiere Git para ejecutar los instaladores históricos.")
     def test_compatibilidad_con_instalaciones_publicadas(self):
-        for revision in ("7d1d1e8", "28d64a4"):
+        for revision in ("7d1d1e8", "28d64a4", "eb6a9c6"):
             with self.subTest(revision=revision):
                 antiguo = self.base / ("kit-" + revision)
                 antiguo.mkdir()
@@ -190,13 +257,30 @@ class Instalacion(unittest.TestCase):
                 subprocess.run([sys.executable, str(antiguo / "instalar.py"), str(destino)],
                                check=True, capture_output=True)
                 (destino / "Bitácora de fundraising.md").write_bytes(b"Acuerdos vigentes del equipo.")
+                carpeta_kit = "Sistema operativo para fundraisers" if revision == "eb6a9c6" else "Oficina IA"
+                metodo = destino / carpeta_kit / "metodo.md"
                 antes = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in destino.rglob("*") if p.is_file()}
                 resultado = ejecutar(destino)
                 self.assertEqual(resultado.returncode, 0, resultado.stderr)
-                self.assertFalse((destino / "Sistema operativo para fundraisers").exists())
+                otro_nombre = "Oficina IA" if revision == "eb6a9c6" else "Sistema operativo para fundraisers"
+                self.assertFalse((destino / otro_nombre).exists())
                 self.assertEqual({p: (p.read_bytes(), p.stat().st_mtime_ns) for p in antes}, antes)
                 for nombre in ("AGENTS.md", "CLAUDE.md"):
-                    self.assertIn("Oficina IA/metodo.md", (destino / nombre).read_text(encoding="utf8"))
+                    self.assertIn(carpeta_kit + "/metodo.md", (destino / nombre).read_text(encoding="utf8"))
+                actualizar = [*COMANDO, "--actualizar-metodo", str(destino)]
+                resultado = subprocess.run(actualizar, capture_output=True)
+                self.assertEqual(resultado.returncode, 0, resultado.stderr)
+                self.assertEqual(metodo.read_bytes(), (RAIZ / "PROMPT.md").read_bytes())
+                if revision == "eb6a9c6":
+                    self.assertIn("Acuerdo de trabajo del equipo", metodo.read_text(encoding="utf8"))
+                    for nombre in ("AGENTS.md", "CLAUDE.md"):
+                        self.assertIn(carpeta_kit + "/metodo.md", (destino / nombre).read_text(encoding="utf8"))
+                for p, estado in antes.items():
+                    if p != metodo:
+                        self.assertEqual((p.read_bytes(), p.stat().st_mtime_ns), estado)
+                metodo.write_bytes(b"Nuestro metodo local editado.")
+                self.assertNotEqual(subprocess.run(actualizar, capture_output=True).returncode, 0)
+                self.assertEqual(metodo.read_bytes(), b"Nuestro metodo local editado.")
 
 
 if __name__ == "__main__":
