@@ -6,7 +6,7 @@ El 1 de diciembre de 2026 probamos el recorrido con un Proyecto privado nuevo, m
 
 | Prueba | Observación |
 | --- | --- |
-| Inicio limpio | Abrimos [el texto público](https://raw.githubusercontent.com/gerotutu/oficina-ia-fundraising/main/PROMPT.md) y pegamos los 4.726 caracteres una sola vez en las instrucciones del Proyecto. La carpeta de Drive se agregó a Fuentes. En el chat nuevo, «Arranquemos» disparó las dos preguntas de arranque y la lectura de la bitácora inicial. |
+| Inicio limpio | Abrimos [el texto público](https://raw.githubusercontent.com/gerotutu/sistema-operativo-para-fundraisers/56dbad8f725e89d9536bb72fd4753fca13d972bf/PROMPT.md) y pegamos los 4.726 caracteres una sola vez en las instrucciones del Proyecto. La carpeta de Drive se agregó a Fuentes. En el chat nuevo, «Arranquemos» disparó las dos preguntas de arranque y la lectura de la bitácora inicial. |
 | Lectura de archivo | ChatGPT abrió el Doc de [S01](../caso/01-cierre-noviembre.md), identificó Tesorería y Programas, los 12 talleres y el rótulo ambiguo de 38 aportes. Pidió aclarar la unidad y enlazó el original. |
 | Prueba de escritura | Con autorización explícita, ChatGPT agregó «Prueba de escritura del ensayo PA-001» a la bitácora. El texto también se comprobó con una lectura separada de Google Docs. |
 | Control de entendimiento | La persona que hizo de fundraiser corrigió la interpretación de 38: eran cargos aprobados. La cantidad de padrinos únicos seguía abierta. El chat registró la corrección en su revisión 1 y dejó intacto el original. |

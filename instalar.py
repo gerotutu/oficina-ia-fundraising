@@ -1,4 +1,4 @@
-"""Instala el método de la oficina en una carpeta privada. Requiere Python 3.8+."""
+"""Instala el Sistema operativo para fundraisers en una carpeta privada. Requiere Python 3.8+."""
 
 import argparse
 from contextlib import contextmanager
@@ -10,28 +10,47 @@ import tempfile
 
 
 REPO = Path(__file__).resolve().parent
+PRODUCTO = "Sistema operativo para fundraisers"
+KIT_ANTERIOR = "Oficina IA"
 NOMBRE_BITACORA = "Bitácora de fundraising.md"
 ENTRADAS = ("AGENTS.md", "CLAUDE.md")
-REFERENCIA = """# Oficina privada de procuración de fondos
+REFERENCIA = f"""# {PRODUCTO}
+
+Cuando la persona diga «Abrí mi sistema operativo para fundraisers» o «abrí mi sistema»,
+o quiera empezar o retomar un encargo de fundraising, abrí `{PRODUCTO}/metodo.md` y
+`{PRODUCTO}/LEEME.md` antes de responder.
+Seguí el método y leé la bitácora vigente indicada por la guía o por la persona.
+"""
+REFERENCIA_ANTERIOR = """# Oficina privada de procuración de fondos
 
 Cuando la persona diga «abrí mi oficina», quiera empezar o retomar un encargo de
 fundraising, abrí `Oficina IA/metodo.md` y `Oficina IA/LEEME.md` antes de responder.
 Seguí el método y leé la bitácora vigente indicada por la guía o por la persona.
 """
-METODO_PRIMER_INSTALADOR = "f42520ee375636ec39393a5a26a95a911670a8ae5cfc6b3f4655dc9e69529cb9"
-APERTURA_MANUAL = "En el chat de esta carpeta, escribí: «Leé Oficina IA/metodo.md y Oficina IA/LEEME.md y abrí mi oficina»."
-GUIA = """# Tu oficina de procuración
+METODOS_ANTERIORES = {
+    "f42520ee375636ec39393a5a26a95a911670a8ae5cfc6b3f4655dc9e69529cb9",  # 7d1d1e8
+    "de7fd4f0a460df2fd88508d647158ff961ef1766a91f18cde86fbdcb775bee2d",  # 28d64a4
+}
+GUIA = f"""# {PRODUCTO}
+
+Abrí esta carpeta en tu asistente y pedile: «Abrí mi sistema operativo para fundraisers».
+También podés pedirle que lea `{PRODUCTO}/metodo.md`.
+El método contiene las cuatro instrucciones de trabajo. Vos elegís la oportunidad,
+corregís la evidencia y decidís qué pieza encargar.
+
+"""
+GUIA_ANTERIOR = """# Tu oficina de procuración
 
 Abrí esta carpeta en tu asistente y pedile: «Leé Oficina IA/metodo.md y arranquemos».
 El método contiene las cuatro instrucciones de trabajo. Vos elegís la oportunidad,
 corregís la evidencia y decidís qué pieza encargar.
 
 """
-GUIA_NUEVA = GUIA + """La bitácora inicial está en `Bitácora de fundraising.md`. Las fuentes van
+GUIA_NUEVA = """La bitácora inicial está en `Bitácora de fundraising.md`. Las fuentes van
 en `Fuentes/` y los borradores en `Entregables/`. Al retomar, abrí la bitácora
 vigente y comprobá la pieza que vas a usar. Si moviste algo, indicá su ubicación.
 """
-GUIA_EXISTENTE = GUIA + """Esta carpeta ya tenía materiales o una estructura propia. En el primer
+GUIA_EXISTENTE = """Esta carpeta ya tenía materiales o una estructura propia. En el primer
 intercambio, recorran juntos lo que ya existe. Indicá dónde están las fuentes,
 cuál es la bitácora vigente y dónde guardar las piezas. Si hace falta crear una
 bitácora, acuerden antes su nombre y ubicación. Registrá las rutas que eligieron.
@@ -123,8 +142,7 @@ def guardar_nuevo(ruta, contenido):
             borrador.unlink()
 
 
-def instalar_referencias(destino):
-    contenido = REFERENCIA.encode()
+def instalar_referencias(destino, contenido, apertura):
     for nombre in ENTRADAS:
         ruta = destino / nombre
         try:
@@ -136,13 +154,13 @@ def instalar_referencias(destino):
                 and stat.S_ISREG(info.st_mode) and info.st_size == len(contenido)
                 and ruta.read_bytes() == contenido):
             continue
-        print(f"Se conservó {nombre}. {APERTURA_MANUAL}")
+        print(f"Se conservó {nombre}. {apertura}")
 
 
 def instalar(argumento, entradas_locales=False):
     indicada = Path(argumento).expanduser()
     if not str(argumento).strip() or ".." in indicada.parts:
-        raise ValueError("Indicá una ruta directa a la carpeta privada de la oficina.")
+        raise ValueError("Indicá una ruta directa a la carpeta privada del equipo.")
     destino = Path(os.path.abspath(indicada))
     if destino == Path.home() or destino == REPO or destino in REPO.parents or REPO in destino.parents:
         raise ValueError("Elegí una carpeta privada específica, fuera del repositorio del método.")
@@ -157,13 +175,13 @@ def instalar(argumento, entradas_locales=False):
     else:
         sistema = [Path(p) for p in ("/bin", "/boot", "/dev", "/etc", "/proc", "/sbin", "/sys", "/usr", "/System")]
     if any(destino == p or p in destino.parents for p in sistema):
-        raise ValueError("La carpeta de la oficina tiene que estar fuera de los directorios del sistema.")
+        raise ValueError("La carpeta de trabajo tiene que estar fuera de los directorios del sistema.")
     for ruta in [*reversed(destino.parents), destino]:
         if tipo(ruta) == "archivo":
             raise ValueError(f"Se esperaba una carpeta en {ruta}.")
         if ((ruta / ".git").exists() and (ruta / "PROMPT.md").is_file()
                 and (ruta / "evidencia" / "rea" / "fixture" / "reanudar.js").is_file()):
-            raise ValueError("Esta ubicación parece un checkout del kit. Elegí la carpeta privada de la oficina.")
+            raise ValueError("Esta ubicación parece un checkout del kit. Elegí la carpeta privada del equipo.")
 
     with turno_de_instalacion(destino):
         destino.mkdir(parents=True, exist_ok=True)
@@ -172,13 +190,21 @@ def instalar(argumento, entradas_locales=False):
 
 def instalar_en_carpeta(destino, entradas_locales):
     originales = [p for p in destino.iterdir() if p.name not in (".claude", ".codex") or tipo(p) != "carpeta"]
-    kit = destino / "Oficina IA"
+    kit = destino / PRODUCTO
+    anterior = destino / KIT_ANTERIOR
+    if tipo(anterior) is not None:
+        if tipo(kit) is not None:
+            raise ValueError(f"Existen {KIT_ANTERIOR} y {PRODUCTO}. Revisá cuál contiene el método vigente.")
+        if tipo(anterior) != "carpeta" or not any(os.path.lexists(anterior / p) for p in ("LEEME.md", "metodo.md")):
+            raise ValueError(f"La ubicación {anterior} ya existe y requiere identificar el método vigente.")
+        kit = anterior
     if tipo(kit) == "archivo":
         raise ValueError(f"Conflicto en {kit}. Se necesita una carpeta para el método.")
     metodo = kit / "metodo.md"
     leeme = kit / "LEEME.md"
     contenido = (REPO / "PROMPT.md").read_bytes()
-    guias = [GUIA_NUEVA.encode(), GUIA_EXISTENTE.encode()]
+    encabezado = GUIA_ANTERIOR if kit == anterior else GUIA
+    guias = [(encabezado + texto).encode() for texto in (GUIA_NUEVA, GUIA_EXISTENTE)]
     clase_guia = tipo(leeme)
     if clase_guia is not None:
         if clase_guia != "archivo":
@@ -193,8 +219,8 @@ def instalar_en_carpeta(destino, entradas_locales):
 
     if clase_guia == "archivo" and tipo(metodo) == "archivo":
         instalado = metodo.read_bytes()
-        if instalado != contenido and hashlib.sha256(instalado.replace(b"\r\n", b"\n")).hexdigest() == METODO_PRIMER_INSTALADOR:
-            print("La oficina conserva el método del primer instalador. Podés comparar tu copia con PROMPT.md.")
+        if instalado != contenido and hashlib.sha256(instalado.replace(b"\r\n", b"\n")).hexdigest() in METODOS_ANTERIORES:
+            print("Se conservó tu versión anterior del método. Podés comparar tu copia con PROMPT.md.")
             contenido = instalado
     metodo_completo = revisar_archivo(metodo, contenido)
 
@@ -218,24 +244,26 @@ def instalar_en_carpeta(destino, entradas_locales):
             guardar_nuevo(bitacora, BITACORA.encode())
     guardar_nuevo(metodo, contenido)
     en_repo = any(os.path.lexists(ruta / ".git") for ruta in (destino, *destino.parents))
+    apertura = f"En el chat de esta carpeta, escribí: «Leé {kit.name}/metodo.md y {kit.name}/LEEME.md y arranquemos»."
     if entradas_locales or (guia == guias[0] and not en_repo):
-        instalar_referencias(destino)
+        referencia = REFERENCIA_ANTERIOR if kit == anterior else REFERENCIA
+        instalar_referencias(destino, referencia.encode(), apertura)
     else:
-        print(APERTURA_MANUAL)
+        print(apertura)
     return leeme
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("destino", metavar="DESTINO", help="Carpeta privada de tu oficina")
+    parser.add_argument("destino", metavar="DESTINO", help="Carpeta privada donde trabaja tu equipo")
     parser.add_argument("--entradas-locales", action="store_true",
-                        help="Agregar AGENTS.md y CLAUDE.md en una carpeta preexistente que dedicás a tu oficina.")
+                        help="Agregar AGENTS.md y CLAUDE.md en una carpeta preexistente que dedicás a fundraising.")
     try:
         opciones = parser.parse_args()
         guia = instalar(opciones.destino, opciones.entradas_locales)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Instalación detenida. {error}\n")
-    print(f"Oficina preparada. Abrí {guia}")
+    print(f"{PRODUCTO} listo. Abrí {guia}")
 
 
 if __name__ == "__main__":

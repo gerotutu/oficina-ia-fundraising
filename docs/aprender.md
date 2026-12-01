@@ -1,4 +1,4 @@
-# Tu primera tarde con la oficina
+# Tu primera tarde con el sistema operativo para fundraisers
 
 Abrí una conversación en tu asistente y dale el enlace de este repo junto con «Instalá este proyecto y configuremos mi sistema operativo». Si ya tenés una carpeta de tu organización, decile cuál es. La primera decisión la traés vos. Puede ser tan concreta como «¿conviene volver a hacer la feria o dedicar el viernes a revisar los aportes mensuales?».
 
@@ -6,7 +6,7 @@ Abrí una conversación en tu asistente y dale el enlace de este repo junto con 
 
 | Si tenés… | Qué podés hacer ahora | Qué esperar a cambio |
 | --- | --- | --- |
-| Un cierre, una planilla o una presentación | Adjuntá uno o dos archivos en el chat, indicá cuáles abrir en Drive o dejalos en la carpeta de la oficina. | Una observación concreta con su fuente y una pregunta que ayude a decidir. |
+| Un cierre, una planilla o una presentación | Adjuntá uno o dos archivos en el chat, indicá cuáles abrir en Drive o dejalos en tu carpeta de trabajo. | Una observación concreta con su fuente y una pregunta que ayude a decidir. |
 | Una nota de voz | Compartí un audio autorizado donde tu cliente lo admita, dictá en el chat o dejá el archivo en Fuentes. | El tramo decisivo y una oportunidad de corregir nombres o cifras. Si el cliente no puede escucharlo, sirve una transcripción revisada o contar ese tramo con tus palabras. |
 | Una idea y pocos papeles | Decí qué querés destrabar o pedí «Entrevistame». Podés responder una pregunta hoy y otra cuando tengas el dato. | Una primera lectura del problema y registro de lo que falta verificar. |
 
@@ -18,7 +18,7 @@ Podés combinar las tres entradas en la misma conversación. Un export agregado 
 
 **Claude web.** Creá un proyecto, agregá el método a sus instrucciones y elegí las fuentes de Drive accesibles en tu cuenta. Si el conector admite un documento pero no la carpeta o el formato que necesitás, seleccioná los documentos concretos o adjuntá una copia. En un chat común podés pegar el método y guardar la bitácora en Drive por tu cuenta. [Proyectos en Claude](https://support.claude.com/en/articles/9517075-what-are-projects) · [Google Drive en Claude](https://support.claude.com/en/articles/10166901-using-the-google-drive-integration)
 
-**Codex, Claude Code y Antigravity.** Abrí tu carpeta privada en la aplicación o iniciá la CLI desde esa carpeta. Dale la frase y el enlace del README. El asistente instala el método y te propone la primera tarea. Si encuentra una oficina armada, debe reconocer su índice y preguntarte dónde continuar. En una oficina nueva, Codex y Claude Code reciben una referencia local al método cuando volvés a abrir esa carpeta. Si ya tenía reglas propias, el instalador las conserva. Podés decir «Leé Oficina IA/metodo.md y abrí mi oficina». [Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex) · [Claude Code](https://code.claude.com/docs/en/quickstart) · [Antigravity](https://antigravity.google/docs/cli/headless/)
+**Codex, Claude Code y Antigravity.** Abrí tu carpeta privada en la aplicación o iniciá la CLI desde esa carpeta. Dale la frase y el enlace del README. El asistente instala el método y te propone la primera tarea. Si encuentra un sistema ya armado, debe reconocer su índice y preguntarte dónde continuar. En una instalación nueva, Codex y Claude Code reciben una referencia local al método cuando volvés a abrir esa carpeta. Si ya tenía reglas propias, el instalador las conserva. Podés decir «Abrí mi sistema operativo para fundraisers». Si tu carpeta tiene reglas anteriores, usá la frase de apertura que te muestra el instalador con la ruta de tu método. [Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex) · [Claude Code](https://code.claude.com/docs/en/quickstart) · [Antigravity](https://antigravity.google/docs/cli/headless/)
 
 **Claude Desktop.** En Chat podés trabajar con un proyecto y adjuntos. En Cowork podés elegir la carpeta local a la que querés dar acceso, si tu cuenta ofrece ese modo. Comprobá que el asistente pueda leer un archivo concreto y reabrir un cambio acordado en el destino. [Cowork](https://support.claude.com/en/articles/13345190-getting-started-with-cowork)
 

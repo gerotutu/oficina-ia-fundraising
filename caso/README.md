@@ -8,11 +8,11 @@ Sos parte del equipo de procuración de una asociación que organiza talleres pa
 2. [S02 · Audio de Programas](02-audio-programas.wav). Usalo con una herramienta que pueda transcribir la grabación. Si tu cuenta no lo permite, usá [la transcripción de ensayo](02-audio-transcripcion.md) o dictá el mensaje, revisá el texto en el cuadro de escritura y envialo.
 3. [S03 · Página de donación](03-pagina-de-donacion.md). Es un insumo de simulación para contrastar el lenguaje de cara al público con los registros internos.
 
-Cuando la oficina te pregunte qué querés destrabar, contale qué hay que decidir y compartí los materiales que tengas. Podés mostrar el cierre primero y sumar el audio cuando la oficina pida contexto. La evidencia de Programas y la información que das conversando tienen procedencias diferentes.
+Cuando el asistente te pregunte qué querés destrabar, contale qué hay que decidir y compartí los materiales que tengas. Podés mostrar el cierre primero y sumar el audio cuando el asistente pida contexto. La evidencia de Programas y la información que das conversando tienen procedencias diferentes.
 
 ## Para quien hace de fundraiser
 
-Revelá estos datos cuando la oficina te pida corregir el diagnóstico o te pregunte qué usa el equipo.
+Revelá estos datos cuando el asistente te pida corregir el diagnóstico o te pregunte qué usa el equipo.
 
 - Tesorería aclara que los 38 «aportes mensuales» son **cargos aprobados**. La cantidad de padrinos únicos sigue sin determinarse. El informe cambia a partir de esa corrección.
 - La asociación ya usa Google Drive para archivos, un CRM para registrar aportes, una hoja compartida para el cierre, un CMS para la página y correo para el contacto con padrinos. Solo Tesorería tiene acceso al CRM. Todavía no confirmó si puede entregar una exportación agregada. Esta semana el equipo dispone de dos horas para revisar una pieza.
