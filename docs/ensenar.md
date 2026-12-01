@@ -1,19 +1,13 @@
 # Enseñá el recorrido en 20 minutos
 
-La práctica termina cuando alguien puede abrir la pieza en Drive, señalar de dónde salió y decir qué tiene que decidir el equipo.
+Pedí que cada participante elija una decisión de su trabajo. Para practicar sin materiales propios, usá el [caso ficticio con audio](../caso/README.md). Prepará una carpeta privada de Drive para web o una carpeta local para escritorio. En una cuenta de solo lectura practicá también el guardado manual.
 
-## Antes de la clase
+| Minutos | Qué hace la persona | Qué comprueba el grupo |
+| --- | --- | --- |
+| 0–3 | En el asistente elegido, pide «Instalá este proyecto y configuremos mi sistema operativo» con el enlace. Elige la carpeta y trae un archivo, un audio o una respuesta. | Sabe dónde quedará el trabajo y obtiene una pregunta sobre su organización. |
+| 3–7 | Abre el primer hallazgo y corrige una interpretación con su voz o por escrito. | Identifica la fuente, la corrección y el dato pendiente. |
+| 7–11 | Contrasta con la página de donación ficticia y cuenta qué sistemas usa su equipo. | Distingue un hecho de una hipótesis y sabe quién puede confirmar cada dato. |
+| 11–15 | Elige una oportunidad y encarga una pieza para una persona y una decisión concretas. | Puede explicar qué aporta cada conexión y avanzar con un export si corresponde. |
+| 15–20 | Abre la pieza y la bitácora. En una conversación nueva pide retomar. | Recupera la decisión vigente, el mismo archivo y el siguiente responsable. |
 
-Armá una carpeta de Drive para el [caso ficticio](../caso/README.md). Dentro de `Fuentes`, copiá los textos S01, S02 y S03 a tres Documentos de Google y subí el WAV. Agregá la carpeta de trabajo como fuente a un Proyecto privado de práctica. Probá lectura y escritura por separado con un documento ficticio. Si el chat carece de escritura, abrí Drive con una cuenta editora para mostrar el guardado manual. [Proyectos en ChatGPT](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) · [Acciones de Google Drive](https://help.openai.com/en/articles/10929079-google-drive-app-and-setup-in-chatgpt)
-
-| Minutos | Qué hacés con el grupo |
-| --- | --- |
-| 0–3 | Pegá el [único prompt](../PROMPT.md) en **Configuración del proyecto → Instrucciones**. En un chat nuevo, decí «Arranquemos». Ponete en el rol de procuración de Patio Abierto del Sur. Hay que elegir entre un informe para padrinos y una campaña mensual. Compartí un archivo. |
-| 3–7 | Mostrá el primer hallazgo con su fuente. Agregá una observación dictada o transcrita. Que el grupo corrija una inferencia sobre el caso y confirme el cambio en la bitácora. |
-| 7–11 | Contrastá con la muestra pública ficticia. Pedí que identifiquen un hecho, una perspectiva, una hipótesis y qué falta verificar. Ubicá el CRM, para qué se usa y quién maneja el acceso. |
-| 11–15 | Compará las opciones por evidencia, impacto y esfuerzo. Elegí una y encargá una pieza. Señalá qué se puede hacer con lo que ya está en Drive y quién podría habilitar una primera prueba de lectura del CRM. |
-| 15–20 | Guardá la pieza y actualizá **Bitácora de fundraising**. Abrí ambos enlaces. En otro chat del mismo Proyecto, retomá desde la bitácora y verificá que recupere la decisión y el próximo paso. |
-
-Si mostrás **Dictar**, corregí el texto antes de enviarlo. Si el grupo trabaja con una transcripción preparada, indicalo al presentarla. [Dictado en ChatGPT](https://help.openai.com/en/articles/12168547-voice-dictation-faq)
-
-Con escritura manual, creá la pieza desde la carpeta correcta, pegá el contenido y registrá su enlace en la bitácora. Si el entorno tampoco permite guardar instrucciones, pegá el prompt en el primer mensaje y mostrá la reanudación en ese mismo chat.
+Para probar continuidad, escribí en la bitácora un cambio de hora que el primer chat nunca vio. Al retomar, pedí el horario sin adelantárselo. Si la herramienta solo tiene una copia anterior, debe identificarla y pedir la versión vigente. Para el audio, indicá si hubo transcripción automática, dictado o transcripción aportada.

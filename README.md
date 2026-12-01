@@ -1,20 +1,33 @@
-# Tu oficina IA de fundraising en una carpeta
+# Tu oficina de fundraising con IA
 
-Abrí un proyecto de ChatGPT, vinculá tu carpeta de Google Drive y pegá un único texto. En la misma conversación podés pasar de «tengo estos materiales y este problema» a un informe para padrinos, un borrador de campaña mensual o una prueba que ayude a decidir dónde poner el próximo esfuerzo.
+Copiá este pedido en el asistente que ya usás. Si ya abriste el repositorio, alcanza con la primera línea.
 
-## Empezá por acá
+> Instalá este proyecto y configuremos mi sistema operativo.
+>
+> https://github.com/gerotutu/oficina-ia-fundraising
 
-1. Creá un proyecto privado en ChatGPT y agregá tu carpeta de Drive en **Fuentes**. Si te lo pide, conectá la cuenta que tiene acceso a esa carpeta.
-2. Copiá el [prompt de arranque](PROMPT.md) entero en **Configuración del proyecto → Instrucciones**. Abrí un chat del proyecto y decí «Arranquemos» o contá qué querés resolver. Si solo podés pegarlo en un chat, usá el mismo texto una vez en esa conversación.
-3. Traé una fuente o contá la situación. Corregí el resumen, validá la evidencia y elegí una oportunidad y una pieza.
-4. Guardá la pieza y la bitácora en Drive. Si el chat puede leer pero no escribir, creá o actualizá los documentos desde Drive con el texto que te dé y pasale los enlaces. Para retomar, pedile que abra la bitácora.
+Podés llegar con dos archivos, una nota de voz o una decisión que te cuesta tomar. El asistente te acompaña desde ahí hasta una primera pieza que tu equipo pueda usar. Por ejemplo, podés llevar el cierre de una campaña y salir con una planilla para decidir qué aportes vale la pena recuperar.
 
-La organización conserva sus fuentes originales en **Fuentes**, su contexto, decisiones, permisos y pendientes en una **Bitácora de fundraising**, y sus piezas en **Entregables**. El repositorio distribuye el método. Podés aplicarlo sin instalar software ni copiar tu información a GitHub.
+| Dónde estás | Qué vas a necesitar |
+| --- | --- |
+| ChatGPT o Claude web | Un proyecto privado y una carpeta propia de Google Drive. Guardá el [método](PROMPT.md) en las instrucciones del proyecto cuando el asistente te lo indique. Si tu cuenta solo permite adjuntar archivos, podés trabajar por conversación y guardar las piezas en Drive a mano. |
+| Codex, Claude Code o Antigravity | Abrí una carpeta privada de trabajo en la computadora. Si ya tenés una carpeta de tu organización, podés elegirla. En terminal iniciás tu herramienta con `codex`, `claude` o `agy` desde esa carpeta. |
+| Claude Desktop | Si estás en Chat, seguí el camino web. Si abriste una carpeta y el modo de trabajo permite leer y escribir ahí, usá el camino local. |
 
-- [Guía para aprender](docs/aprender.md)
-- [Guía para enseñar en 20 minutos](docs/ensenar.md)
-- [Caso ficticio para practicar](caso/README.md)
-- [Evidencia del ensayo en Drive](evidencia/recorrido.md)
-- [Comprobación de reanudación con REA](evidencia/rea/README.md)
+Si el chat no puede abrir el enlace público, adjuntá o pegá el [método completo](PROMPT.md) junto con el mismo pedido. Para comprobar el arranque, fijate si la primera devolución te acerca a una decisión de tu organización y te dice dónde va a quedar el trabajo.
 
-El acceso a Drive depende de la cuenta, la ubicación del archivo y las acciones habilitadas. Comprobá lectura y escritura por separado en la carpeta de trabajo. [Proyectos de ChatGPT](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) · [App Google Drive y permisos](https://help.openai.com/en/articles/10929079-google-drive-app-and-setup-in-chatgpt)
+## Cómo se arma tu oficina
+
+Las cuatro instrucciones de la charla vienen dentro de un solo método. Primero ordenás las fuentes y armás el cerebro. Después incorporás lo que sabe el equipo, contrastás con lo que se ve desde afuera y elegís una oportunidad con las conexiones que la hacen viable. Decidís vos qué se guarda, a qué se conecta y qué pieza producir. Un equipo que ya usa CRM puede aprovecharlo; otro puede empezar con un export y una tarde de trabajo.
+
+Cuando vuelvas, pedile «Retomemos desde la bitácora». Para cambiar de asistente, llevá la bitácora vigente y dale acceso a las fuentes y la pieza que vas a seguir trabajando. [Guía práctica](docs/aprender.md) · [Clase de 20 minutos](docs/ensenar.md) · [Caso ficticio con audio](caso/README.md)
+
+## Instrucciones para el asistente que recibe el pedido de instalación
+
+1. Leé el archivo [PROMPT.md](PROMPT.md) de **la misma versión de este repositorio** y aplicalo en la conversación. El pedido es para instalar y empezar a configurar la oficina. Una descripción del repo o una lista de tareas para la persona deja ese pedido incompleto.
+2. Usá el entorno que efectivamente tenés. En local, identificá la carpeta de trabajo abierta. Si es el checkout público, si hay más de un destino posible o si no tenés acceso, preguntá en qué carpeta privada trabajar. En web, pedí la carpeta de Drive y ofrecé el método en las instrucciones del proyecto para que esté disponible en chats futuros. Si el chat no puede configurar el proyecto por la persona, explicale **solo el paso que necesita hacer ahora**. Usá adjuntos y entrega manual si faltan permisos.
+3. **Local.** Si la persona abrió una carpeta vacía, reservala para su oficina. Descargá el kit en una carpeta temporal distinta y usalo como origen. Si ya estás en el checkout público, acordá una carpeta privada por fuera. Así la persona puede elegir su destino una sola vez. Ejecutá `python instalar.py "RUTA_PRIVADA"` desde el kit, apuntando a la carpeta elegida. Si Python o la red no están disponibles, aplicá el mismo procedimiento con tus herramientas de archivos: copiá el método a `Oficina IA/metodo.md`, dejá allí una guía de entrada y creá Fuentes, Entregables y una bitácora inicial en una carpeta nueva. En una oficina con material previo, primero mapeá su estructura y reutilizá las ubicaciones acordadas. Preservá las personalizaciones si una instalación anterior difiere. Guardá los datos de la organización fuera de GitHub.
+4. **Web.** Acordá la ubicación. Creá o guiá el guardado del mapa, las fuentes y la bitácora en Drive. Una copia en el chat queda pendiente de guardado hasta comprobarla o recibir la confirmación de quien la guarda. Con una carpeta de solo lectura, entregá la pieza y la bitácora listas para guardar.
+5. Abrí el método instalado o configurado y empezá el descubrimiento en ese mismo turno. Si ya hay fuentes acordadas, devolvé un hallazgo concreto. Si la carpeta está vacía, preguntá qué decisión quiere destrabar esta semana y qué tiene a mano. Si la bitácora existe, ofrecé continuar por su último control. Confirmá con la persona la primera decisión antes de producir o conectar sistemas.
+
+[Ensayo en Codex](evidencia/ensayo-codex.md) · [Ensayo en Claude Code](evidencia/ensayo-claude.md) · [Ensayo en Antigravity](evidencia/ensayo-antigravity.md) · [Prueba de reanudación con REA](evidencia/rea-portabilidad/README.md) · [Ensayo original en ChatGPT y Drive](evidencia/recorrido.md)
