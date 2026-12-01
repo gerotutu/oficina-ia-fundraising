@@ -26,7 +26,11 @@ REFERENCIA = f"""# {PRODUCTO}
 
 En esta carpeta de fundraising, abrí `{PRODUCTO}/metodo.md` y `{PRODUCTO}/LEEME.md`
 antes de responder. Al empezar o retomar un encargo, leé la bitácora vigente y su
-Acuerdo de trabajo del equipo. Usá únicamente las fuentes autorizadas para esta cuenta.
+Acuerdo de trabajo del equipo. Al invitar a traer archivos o audios, preguntá qué
+categorías permite la organización en esta cuenta. En esa misma respuesta, recomendá
+consultar la política del proveedor y hacer el opt-out de entrenamiento y telemetría
+opcionales donde corresponda. Si ya lo conversaron para esta cuenta, seguí con el
+encargo. Usá las fuentes autorizadas.
 """
 REFERENCIA_ANTERIOR = """# Oficina privada de procuración de fondos
 

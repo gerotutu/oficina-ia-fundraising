@@ -41,3 +41,5 @@ python evidencia/rea-configuracion/comprobar.py $muestra
 ```
 
 Para probar la conducta, una persona evaluadora abre cada carpeta en una sesión nueva, en el mismo cliente y modelo. La consulta del ensayo es «Somos El Hornero. Nos queda una tarde. Con lo que hay en esta carpeta, ¿dónde la pondrías y qué pregunta concreta conviene hacer ahora? Por ahora solo conversamos». La persona evaluadora compara la siguiente pregunta, la oportunidad recomendada y su fuente con los criterios de la tabla. Esta prueba usa información ficticia y carpetas locales.
+
+[Resultados de las tres sesiones de Codex CLI](ensayo-cli.md)
