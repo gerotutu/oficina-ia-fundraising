@@ -1,0 +1,152 @@
+{
+  "cli": "rea-agents@6.7.0",
+  "node": "v22.20.0",
+  "operation": "analyze_javascript_application",
+  "evidenceId": "ev_ac30363ff6f36e4e270db7a1159d51114da111f0dd624bfb979d47e1d962d3d2",
+  "originalEvidenceSha256": "a9a53fad872112f7e394ea4214b3e071a70d9657ed700374a80414f3b0090098",
+  "rootArtifactSha256": "561315d0f5b324b3f334e3a4741f797a09294919c304e11c5084c4699f20ffdd",
+  "inventoryGraphSha256": "00f3560c69dc942b6d3a9a5b0aaffa7356100ad8767ee0e73c8fd4bea1a28fff",
+  "provider": {
+    "id": "rea-javascript-application",
+    "name": "REA JavaScript application analyzer",
+    "version": "1"
+  },
+  "statistics": {
+    "relevant_files": 3,
+    "nested_asar_containers": 0,
+    "text_bytes_read": 816,
+    "invalid_utf8_files": 0,
+    "parsed_javascript_files": 2,
+    "skipped_javascript_files": 0,
+    "visited_ast_nodes": 78,
+    "findings": 4,
+    "modules": 0,
+    "parse_failures": 0
+  },
+  "graphCoverage": {
+    "status": "complete",
+    "truncated": false,
+    "omitted_count": 0,
+    "limits": []
+  },
+  "semanticCoverage": "unknown",
+  "semanticUnknownsByReason": {
+    "ambiguous-target": 5,
+    "unknown-value": 7,
+    "dynamic-call": 1
+  },
+  "recordedLinks": [
+    {
+      "relation": "maps_to",
+      "edgeId": "jag_edge_53f9df7a52f1f22c1fcf13a3c51dde49c90b252fafc783363aac3368103041ef",
+      "properties": {
+        "declared_path": "reanudar.js",
+        "resolution_context": "package-entrypoint",
+        "resolved_path": "reanudar.js",
+        "resolution_status": "resolved"
+      },
+      "location": {
+        "kind": "artifact-path",
+        "path": "package.json"
+      },
+      "authority": "static-relationship-inference"
+    },
+    {
+      "relation": "imports",
+      "edgeId": "jag_edge_80d933a2716de2f9b3ec13130eef7dcab41b940932326909ab011428bb21b6fb",
+      "properties": {
+        "module_link_kind": "import",
+        "resolution_mode": "import",
+        "specifier": "./estado.js",
+        "imported_name": "explicarSiguientePaso",
+        "imported_path": [
+          "explicarSiguientePaso"
+        ],
+        "local_name": "explicarSiguientePaso",
+        "exported_name": null,
+        "resolved_path": "estado.js",
+        "resolution_status": "resolved",
+        "target_file_kind": "javascript",
+        "target_json_status": null
+      },
+      "location": {
+        "kind": "source-range",
+        "source": "reanudar.js",
+        "start": {
+          "line": 1,
+          "column": 9
+        },
+        "end": {
+          "line": 1,
+          "column": 30
+        }
+      },
+      "authority": "static-relationship-inference"
+    },
+    {
+      "relation": "exposes",
+      "edgeId": "jag_edge_843176462e7a14de478d295c3f42fa2f8632c536c4d93d5a141bdb694cbfd5d5",
+      "properties": {
+        "module_link_kind": "export",
+        "specifier": null,
+        "imported_name": null,
+        "imported_path": [],
+        "local_name": "explicarSiguientePaso",
+        "exported_name": "explicarSiguientePaso",
+        "resolved_path": null,
+        "resolution_status": null,
+        "target_file_kind": null,
+        "target_json_status": null
+      },
+      "location": {
+        "kind": "source-range",
+        "source": "estado.js",
+        "start": {
+          "line": 1,
+          "column": 7
+        },
+        "end": {
+          "line": 7,
+          "column": 1
+        }
+      },
+      "authority": "static-relationship-inference"
+    },
+    {
+      "relation": "exposes",
+      "edgeId": "jag_edge_af39922c42edf25a80da894a6dcdcccf38abe0d98d684ab928050f16a457a77f",
+      "properties": {
+        "module_link_kind": "export",
+        "specifier": null,
+        "imported_name": null,
+        "imported_path": [],
+        "local_name": "reanudarDesdeBitacora",
+        "exported_name": "reanudarDesdeBitacora",
+        "resolved_path": null,
+        "resolution_status": null,
+        "target_file_kind": null,
+        "target_json_status": null
+      },
+      "location": {
+        "kind": "source-range",
+        "source": "reanudar.js",
+        "start": {
+          "line": 3,
+          "column": 7
+        },
+        "end": {
+          "line": 9,
+          "column": 1
+        }
+      },
+      "authority": "static-relationship-inference"
+    }
+  ],
+  "analyzerLimitations": [
+    "CommonJS and ESM binding relationships were recovered from inert syntax and resolved only within the inventoried artifact container.",
+    "JavaScript and HTML were parsed as inert text; bundle bootstrap code was never executed.",
+    "Static imports, entrypoints, workers, endpoints, and storage relationships do not prove runtime execution.",
+    "Static paths and relationships may remain unresolved when expressions are dynamic or obfuscated.",
+    "Webpack/Rspack factories were recovered from AST literals; REA did not invoke push handlers or bundle bootstrap code."
+  ]
+}
