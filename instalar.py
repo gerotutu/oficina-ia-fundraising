@@ -11,6 +11,15 @@ import tempfile
 
 REPO = Path(__file__).resolve().parent
 NOMBRE_BITACORA = "Bitácora de fundraising.md"
+ENTRADAS = ("AGENTS.md", "CLAUDE.md")
+REFERENCIA = """# Oficina privada de procuración de fondos
+
+Cuando la persona diga «abrí mi oficina», quiera empezar o retomar un encargo de
+fundraising, abrí `Oficina IA/metodo.md` y `Oficina IA/LEEME.md` antes de responder.
+Seguí el método y leé la bitácora vigente indicada por la guía o por la persona.
+"""
+METODO_PRIMER_INSTALADOR = "f42520ee375636ec39393a5a26a95a911670a8ae5cfc6b3f4655dc9e69529cb9"
+APERTURA_MANUAL = "En el chat de esta carpeta, escribí: «Leé Oficina IA/metodo.md y Oficina IA/LEEME.md y abrí mi oficina»."
 GUIA = """# Tu oficina de procuración
 
 Abrí esta carpeta en tu asistente y pedile: «Leé Oficina IA/metodo.md y arranquemos».
@@ -114,7 +123,23 @@ def guardar_nuevo(ruta, contenido):
             borrador.unlink()
 
 
-def instalar(argumento):
+def instalar_referencias(destino):
+    contenido = REFERENCIA.encode()
+    for nombre in ENTRADAS:
+        ruta = destino / nombre
+        try:
+            info = ruta.lstat()
+        except FileNotFoundError:
+            guardar_nuevo(ruta, contenido)
+            continue
+        if (not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                and stat.S_ISREG(info.st_mode) and info.st_size == len(contenido)
+                and ruta.read_bytes() == contenido):
+            continue
+        print(f"Se conservó {nombre}. {APERTURA_MANUAL}")
+
+
+def instalar(argumento, entradas_locales=False):
     indicada = Path(argumento).expanduser()
     if not str(argumento).strip() or ".." in indicada.parts:
         raise ValueError("Indicá una ruta directa a la carpeta privada de la oficina.")
@@ -142,10 +167,10 @@ def instalar(argumento):
 
     with turno_de_instalacion(destino):
         destino.mkdir(parents=True, exist_ok=True)
-        return instalar_en_carpeta(destino)
+        return instalar_en_carpeta(destino, entradas_locales)
 
 
-def instalar_en_carpeta(destino):
+def instalar_en_carpeta(destino, entradas_locales):
     originales = [p for p in destino.iterdir() if p.name not in (".claude", ".codex") or tipo(p) != "carpeta"]
     kit = destino / "Oficina IA"
     if tipo(kit) == "archivo":
@@ -153,7 +178,6 @@ def instalar_en_carpeta(destino):
     metodo = kit / "metodo.md"
     leeme = kit / "LEEME.md"
     contenido = (REPO / "PROMPT.md").read_bytes()
-    metodo_completo = revisar_archivo(metodo, contenido)
     guias = [GUIA_NUEVA.encode(), GUIA_EXISTENTE.encode()]
     clase_guia = tipo(leeme)
     if clase_guia is not None:
@@ -167,6 +191,13 @@ def instalar_en_carpeta(destino):
         solo_kit_vacio = originales == [kit] and not any(kit.iterdir())
         guia = guias[0] if not originales or solo_kit_vacio else guias[1]
 
+    if clase_guia == "archivo" and tipo(metodo) == "archivo":
+        instalado = metodo.read_bytes()
+        if instalado != contenido and hashlib.sha256(instalado.replace(b"\r\n", b"\n")).hexdigest() == METODO_PRIMER_INSTALADOR:
+            print("La oficina conserva el método del primer instalador. Podés comparar tu copia con PROMPT.md.")
+            contenido = instalado
+    metodo_completo = revisar_archivo(metodo, contenido)
+
     kit.mkdir(exist_ok=True)
     # La guía declara el modo de instalación. El método completo indica que el
     # alta terminó, incluso si la persona cambió luego la ubicación de la bitácora.
@@ -175,7 +206,7 @@ def instalar_en_carpeta(destino):
         bitacora = destino / NOMBRE_BITACORA
         if tipo(bitacora) == "carpeta":
             raise ValueError(f"Conflicto en {bitacora}.")
-        admitidos = {kit, bitacora, destino / "Entregables", destino / "Fuentes"}
+        admitidos = {kit, bitacora, destino / "Entregables", destino / "Fuentes", *(destino / n for n in ENTRADAS)}
         if not bitacora.exists() and any(p not in admitidos for p in originales):
             raise ValueError("Hay documentos nuevos desde el inicio del alta. Ubicá la bitácora antes de reintentar.")
         for nombre in ("Fuentes", "Entregables"):
@@ -186,14 +217,22 @@ def instalar_en_carpeta(destino):
         if not bitacora.exists():
             guardar_nuevo(bitacora, BITACORA.encode())
     guardar_nuevo(metodo, contenido)
+    en_repo = any(os.path.lexists(ruta / ".git") for ruta in (destino, *destino.parents))
+    if entradas_locales or (guia == guias[0] and not en_repo):
+        instalar_referencias(destino)
+    else:
+        print(APERTURA_MANUAL)
     return leeme
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destino", metavar="DESTINO", help="Carpeta privada de tu oficina")
+    parser.add_argument("--entradas-locales", action="store_true",
+                        help="Agregar AGENTS.md y CLAUDE.md en una carpeta preexistente que dedicás a tu oficina.")
     try:
-        guia = instalar(parser.parse_args().destino)
+        opciones = parser.parse_args()
+        guia = instalar(opciones.destino, opciones.entradas_locales)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Instalación detenida. {error}\n")
     print(f"Oficina preparada. Abrí {guia}")

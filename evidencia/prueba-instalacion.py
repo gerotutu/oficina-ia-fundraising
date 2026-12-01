@@ -29,7 +29,7 @@ class Instalacion(unittest.TestCase):
 
     def test_alta_y_reapertura_con_bitacora_editada(self):
         self.instalar()
-        esperados = {"Oficina IA", "Fuentes", "Entregables", "Bitácora de fundraising.md"}
+        esperados = {"Oficina IA", "Fuentes", "Entregables", "Bitácora de fundraising.md", "AGENTS.md", "CLAUDE.md"}
         self.assertEqual({p.name for p in self.destino.iterdir()}, esperados)
         equipo = self.destino / "Bitácora de fundraising.md"
         metodo = self.destino / "Oficina IA" / "metodo.md"
@@ -38,7 +38,11 @@ class Instalacion(unittest.TestCase):
         self.assertIn("Fuentes/", guia.read_text(encoding="utf8"))
         self.assertIn("primer control", equipo.read_text(encoding="utf8"))
         equipo.write_bytes(b"El equipo eligio la conciliacion.")
-        fechas = {p: p.stat().st_mtime_ns for p in (equipo, metodo, guia)}
+        entradas = [self.destino / nombre for nombre in ("AGENTS.md", "CLAUDE.md")]
+        for entrada in entradas:
+            self.assertIn("Oficina IA/metodo.md", entrada.read_text(encoding="utf8"))
+            self.assertIn("bitácora vigente", entrada.read_text(encoding="utf8"))
+        fechas = {p: p.stat().st_mtime_ns for p in (equipo, metodo, guia, *entradas)}
         self.instalar()
         self.assertEqual({p: p.stat().st_mtime_ns for p in fechas}, fechas)
         self.assertEqual(equipo.read_bytes(), b"El equipo eligio la conciliacion.")
@@ -125,6 +129,38 @@ class Instalacion(unittest.TestCase):
             self.assertEqual(proceso.returncode, 0, error)
         self.assertIn("Fuentes/", (self.destino / "Oficina IA" / "LEEME.md").read_text(encoding="utf8"))
         self.assertTrue((self.destino / "Bitácora de fundraising.md").is_file())
+
+    def test_reintento_completa_entradas_y_preserva_una_regla_del_equipo(self):
+        self.instalar()
+        codex = self.destino / "AGENTS.md"
+        claude = self.destino / "CLAUDE.md"
+        codex.write_bytes(b"Instrucciones propias de las voluntarias.")
+        claude.unlink()
+        resultado = ejecutar(self.destino)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertIn(b"Oficina IA/metodo.md", resultado.stdout)
+        self.assertEqual(codex.read_bytes(), b"Instrucciones propias de las voluntarias.")
+        self.assertIn("Oficina IA/LEEME.md", claude.read_text(encoding="utf8"))
+
+    def test_reglas_en_estructura_previa_solo_si_la_persona_elige(self):
+        self.destino.mkdir()
+        claude = self.destino / "CLAUDE.md"
+        claude.write_bytes(b"Regla anterior del equipo.")
+        self.instalar()
+        self.assertFalse((self.destino / "AGENTS.md").exists())
+        alta = subprocess.run([*COMANDO, "--entradas-locales", str(self.destino)], capture_output=True)
+        self.assertEqual(alta.returncode, 0, alta.stderr)
+        self.assertEqual(claude.read_bytes(), b"Regla anterior del equipo.")
+        self.assertTrue((self.destino / "AGENTS.md").exists())
+        self.assertIn(b"Oficina IA/metodo.md", alta.stdout)
+
+    def test_carpeta_nueva_dentro_de_otro_repo(self):
+        (self.base / ".git").mkdir()
+        resultado = ejecutar(self.destino)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertFalse((self.destino / "CLAUDE.md").exists())
+        self.assertFalse((self.destino / "AGENTS.md").exists())
+        self.assertIn(b"Oficina IA/metodo.md", resultado.stdout)
 
 
 if __name__ == "__main__":
