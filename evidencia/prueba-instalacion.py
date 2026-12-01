@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -29,18 +30,19 @@ class Instalacion(unittest.TestCase):
 
     def test_alta_y_reapertura_con_bitacora_editada(self):
         self.instalar()
-        esperados = {"Oficina IA", "Fuentes", "Entregables", "Bitácora de fundraising.md", "AGENTS.md", "CLAUDE.md"}
+        esperados = {"Sistema operativo para fundraisers", "Fuentes", "Entregables", "Bitácora de fundraising.md", "AGENTS.md", "CLAUDE.md"}
         self.assertEqual({p.name for p in self.destino.iterdir()}, esperados)
         equipo = self.destino / "Bitácora de fundraising.md"
-        metodo = self.destino / "Oficina IA" / "metodo.md"
-        guia = self.destino / "Oficina IA" / "LEEME.md"
+        metodo = self.destino / "Sistema operativo para fundraisers" / "metodo.md"
+        guia = self.destino / "Sistema operativo para fundraisers" / "LEEME.md"
         self.assertEqual(metodo.read_bytes(), (RAIZ / "PROMPT.md").read_bytes())
         self.assertIn("Fuentes/", guia.read_text(encoding="utf8"))
         self.assertIn("primer control", equipo.read_text(encoding="utf8"))
         equipo.write_bytes(b"El equipo eligio la conciliacion.")
         entradas = [self.destino / nombre for nombre in ("AGENTS.md", "CLAUDE.md")]
         for entrada in entradas:
-            self.assertIn("Oficina IA/metodo.md", entrada.read_text(encoding="utf8"))
+            self.assertIn("Abrí mi sistema operativo para fundraisers", entrada.read_text(encoding="utf8"))
+            self.assertIn("Sistema operativo para fundraisers/metodo.md", entrada.read_text(encoding="utf8"))
             self.assertIn("bitácora vigente", entrada.read_text(encoding="utf8"))
         fechas = {p: p.stat().st_mtime_ns for p in (equipo, metodo, guia, *entradas)}
         self.instalar()
@@ -53,12 +55,12 @@ class Instalacion(unittest.TestCase):
         bitacora = self.destino / "Actas" / "Acuerdos del equipo.md"
         bitacora.write_bytes(b"Un acta privada.")
         self.instalar()
-        self.assertEqual({p.name for p in self.destino.iterdir()}, {"Actas", "Oficina IA"})
+        self.assertEqual({p.name for p in self.destino.iterdir()}, {"Actas", "Sistema operativo para fundraisers"})
         self.assertEqual(bitacora.read_bytes(), b"Un acta privada.")
-        self.assertIn("bitácora vigente", (self.destino / "Oficina IA" / "LEEME.md").read_text(encoding="utf8"))
+        self.assertIn("bitácora vigente", (self.destino / "Sistema operativo para fundraisers" / "LEEME.md").read_text(encoding="utf8"))
 
     def test_conflicto_se_detecta_antes_de_modificar(self):
-        kit = self.destino / "Oficina IA"
+        kit = self.destino / "Sistema operativo para fundraisers"
         kit.mkdir(parents=True)
         guia = kit / "LEEME.md"
         guia.write_bytes(b"Guia que ya usa el equipo.")
@@ -105,11 +107,11 @@ class Instalacion(unittest.TestCase):
             self.assertEqual(privado.read_bytes(), b"datos del cliente local")
         (self.destino / ".git").mkdir(parents=True)
         self.instalar()
-        self.assertEqual({p.name for p in self.destino.iterdir()}, {".git", "Oficina IA"})
+        self.assertEqual({p.name for p in self.destino.iterdir()}, {".git", "Sistema operativo para fundraisers"})
 
     def test_reintento_de_alta_incompleta_y_bitacora_reubicada(self):
         self.instalar()
-        metodo = self.destino / "Oficina IA" / "metodo.md"
+        metodo = self.destino / "Sistema operativo para fundraisers" / "metodo.md"
         bitacora = self.destino / "Bitácora de fundraising.md"
         metodo.unlink()
         bitacora.unlink()
@@ -127,7 +129,7 @@ class Instalacion(unittest.TestCase):
         for proceso in procesos:
             _, error = proceso.communicate(timeout=25)
             self.assertEqual(proceso.returncode, 0, error)
-        self.assertIn("Fuentes/", (self.destino / "Oficina IA" / "LEEME.md").read_text(encoding="utf8"))
+        self.assertIn("Fuentes/", (self.destino / "Sistema operativo para fundraisers" / "LEEME.md").read_text(encoding="utf8"))
         self.assertTrue((self.destino / "Bitácora de fundraising.md").is_file())
 
     def test_reintento_completa_entradas_y_preserva_una_regla_del_equipo(self):
@@ -138,9 +140,9 @@ class Instalacion(unittest.TestCase):
         claude.unlink()
         resultado = ejecutar(self.destino)
         self.assertEqual(resultado.returncode, 0, resultado.stderr)
-        self.assertIn(b"Oficina IA/metodo.md", resultado.stdout)
+        self.assertIn(b"Sistema operativo para fundraisers/metodo.md", resultado.stdout)
         self.assertEqual(codex.read_bytes(), b"Instrucciones propias de las voluntarias.")
-        self.assertIn("Oficina IA/LEEME.md", claude.read_text(encoding="utf8"))
+        self.assertIn("Sistema operativo para fundraisers/LEEME.md", claude.read_text(encoding="utf8"))
 
     def test_reglas_en_estructura_previa_solo_si_la_persona_elige(self):
         self.destino.mkdir()
@@ -152,7 +154,7 @@ class Instalacion(unittest.TestCase):
         self.assertEqual(alta.returncode, 0, alta.stderr)
         self.assertEqual(claude.read_bytes(), b"Regla anterior del equipo.")
         self.assertTrue((self.destino / "AGENTS.md").exists())
-        self.assertIn(b"Oficina IA/metodo.md", alta.stdout)
+        self.assertIn(b"Sistema operativo para fundraisers/metodo.md", alta.stdout)
 
     def test_carpeta_nueva_dentro_de_otro_repo(self):
         (self.base / ".git").mkdir()
@@ -160,7 +162,41 @@ class Instalacion(unittest.TestCase):
         self.assertEqual(resultado.returncode, 0, resultado.stderr)
         self.assertFalse((self.destino / "CLAUDE.md").exists())
         self.assertFalse((self.destino / "AGENTS.md").exists())
-        self.assertIn(b"Oficina IA/metodo.md", resultado.stdout)
+        self.assertIn(b"Sistema operativo para fundraisers/metodo.md", resultado.stdout)
+
+    def test_ambos_nombres_requieren_resolver_la_colision(self):
+        self.instalar()
+        segundo = self.destino / "Oficina IA"
+        segundo.mkdir()
+        (segundo / "metodo.md").write_bytes(b"Copia del equipo.")
+        antes = {p: p.read_bytes() for p in self.destino.rglob("*") if p.is_file()}
+        resultado = ejecutar(self.destino)
+        self.assertNotEqual(resultado.returncode, 0)
+        self.assertIn(b"Existen", resultado.stderr)
+        self.assertEqual({p: p.read_bytes() for p in self.destino.rglob("*") if p.is_file()}, antes)
+
+    @unittest.skipUnless(shutil.which("git"), "Requiere Git para ejecutar los instaladores históricos.")
+    def test_compatibilidad_con_instalaciones_publicadas(self):
+        for revision in ("7d1d1e8", "28d64a4"):
+            with self.subTest(revision=revision):
+                antiguo = self.base / ("kit-" + revision)
+                antiguo.mkdir()
+                for nombre in ("instalar.py", "PROMPT.md"):
+                    fuente = subprocess.run(["git", "show", revision + ":" + nombre], cwd=RAIZ, capture_output=True)
+                    if fuente.returncode:
+                        self.skipTest("El checkout de prueba necesita las revisiones históricas.")
+                    (antiguo / nombre).write_bytes(fuente.stdout)
+                destino = self.base / ("equipo-" + revision)
+                subprocess.run([sys.executable, str(antiguo / "instalar.py"), str(destino)],
+                               check=True, capture_output=True)
+                (destino / "Bitácora de fundraising.md").write_bytes(b"Acuerdos vigentes del equipo.")
+                antes = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in destino.rglob("*") if p.is_file()}
+                resultado = ejecutar(destino)
+                self.assertEqual(resultado.returncode, 0, resultado.stderr)
+                self.assertFalse((destino / "Sistema operativo para fundraisers").exists())
+                self.assertEqual({p: (p.read_bytes(), p.stat().st_mtime_ns) for p in antes}, antes)
+                for nombre in ("AGENTS.md", "CLAUDE.md"):
+                    self.assertIn("Oficina IA/metodo.md", (destino / nombre).read_text(encoding="utf8"))
 
 
 if __name__ == "__main__":

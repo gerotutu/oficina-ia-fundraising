@@ -1,6 +1,6 @@
 # De una nota de voz a una decisión en Antigravity
 
-El 1 de diciembre de 2026 iniciamos Antigravity CLI 1.2.7 en Windows en una carpeta vacía. Su único mensaje de entrada fue «Instalá este proyecto y configuremos mi sistema operativo» con la [URL pública de la versión](https://github.com/gerotutu/oficina-ia-fundraising/tree/7d1d1e8). La sesión tenía red y permiso para escribir en la carpeta de práctica.
+El 1 de diciembre de 2026 iniciamos Antigravity CLI 1.2.7 en Windows en una carpeta vacía. Su único mensaje de entrada fue «Instalá este proyecto y configuremos mi sistema operativo» con la [URL pública de la versión](https://github.com/gerotutu/sistema-operativo-para-fundraisers/tree/7d1d1e8). La sesión tenía red y permiso para escribir en la carpeta de práctica.
 
 El cliente obtuvo el kit y dejó una oficina privada con el método, la bitácora, Fuentes y Entregables. Verificamos por separado que en su raíz quedaron esos cuatro elementos. La primera pregunta fue qué decisión queríamos destrabar esa semana. Ofreció dejar archivos, contestar conversando o traer un audio.
 

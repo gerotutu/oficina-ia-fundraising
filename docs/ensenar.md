@@ -1,4 +1,4 @@
-# Enseñá el recorrido en 20 minutos
+# Enseñá el sistema operativo para fundraisers en 20 minutos
 
 Pedí que cada participante elija una decisión de su trabajo. Para practicar sin materiales propios, usá el [caso ficticio con audio](../caso/README.md). Prepará una carpeta privada de Drive para web o una carpeta local para escritorio. En una cuenta de solo lectura practicá también el guardado manual.
 
