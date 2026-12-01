@@ -16,10 +16,9 @@ NOMBRE_BITACORA = "Bitácora de fundraising.md"
 ENTRADAS = ("AGENTS.md", "CLAUDE.md")
 REFERENCIA = f"""# {PRODUCTO}
 
-Cuando la persona diga «Abrí mi sistema operativo para fundraisers» o «abrí mi sistema»,
-o quiera empezar o retomar un encargo de fundraising, abrí `{PRODUCTO}/metodo.md` y
-`{PRODUCTO}/LEEME.md` antes de responder.
-Seguí el método y leé la bitácora vigente indicada por la guía o por la persona.
+En esta carpeta de fundraising, abrí `{PRODUCTO}/metodo.md` y `{PRODUCTO}/LEEME.md`
+antes de responder. Al empezar o retomar un encargo, leé la bitácora vigente y su
+Acuerdo de trabajo del equipo. Usá únicamente las fuentes autorizadas para esta cuenta.
 """
 REFERENCIA_ANTERIOR = """# Oficina privada de procuración de fondos
 
@@ -30,8 +29,16 @@ Seguí el método y leé la bitácora vigente indicada por la guía o por la per
 METODOS_ANTERIORES = {
     "f42520ee375636ec39393a5a26a95a911670a8ae5cfc6b3f4655dc9e69529cb9",  # 7d1d1e8
     "de7fd4f0a460df2fd88508d647158ff961ef1766a91f18cde86fbdcb775bee2d",  # 28d64a4
+    "7368dd7799d7ea1aaec761c11c6beb46b2213f0de4fdd0e35a7a14e9dd0305e7",  # eb6a9c6
 }
 GUIA = f"""# {PRODUCTO}
+
+Abrí esta carpeta privada como proyecto y contá qué necesitás resolver. El
+asistente lee el método y recupera el acuerdo vigente de la bitácora. Si tu
+aplicación trabaja con archivos de proyecto, el método está en `{PRODUCTO}/metodo.md`.
+
+"""
+GUIA_PUBLICADA = f"""# {PRODUCTO}
 
 Abrí esta carpeta en tu asistente y pedile: «Abrí mi sistema operativo para fundraisers».
 También podés pedirle que lea `{PRODUCTO}/metodo.md`.
@@ -58,6 +65,15 @@ bitácora, acuerden antes su nombre y ubicación. Registrá las rutas que eligie
 BITACORA = """# Bitácora de fundraising
 
 Estado inicial · Falta elegir la primera decisión con el equipo.
+
+## Acuerdo de trabajo del equipo
+
+Antes de cada encargo, releé los acuerdos que siguen vigentes. Incorporá una
+regla reutilizable cuando el equipo la confirme. Registrá a qué trabajos se
+aplica, quién la validó, qué fuente la respalda y hasta cuándo rige o se revisa.
+Para fuentes sensibles, registrá solo categorías, cuenta o entorno autorizado,
+quién decide ese permiso y cuándo revisarlo. Conservá los datos privados en su origen.
+Las decisiones de un solo encargo quedan en su registro, más abajo.
 
 ## Decisión y responsable
 
@@ -117,8 +133,8 @@ def revisar_archivo(ruta, esperado):
     return True
 
 
-def guardar_nuevo(ruta, contenido):
-    if revisar_archivo(ruta, contenido):
+def guardar_archivo(ruta, contenido, version_autorizada=None):
+    if version_autorizada is None and revisar_archivo(ruta, contenido):
         return
     # Publica el archivo completo sin reemplazar un archivo creado por otra sesión.
     with tempfile.NamedTemporaryFile(dir=ruta.parent, delete=False) as temporal:
@@ -131,7 +147,11 @@ def guardar_nuevo(ruta, contenido):
             raise
     try:
         try:
-            if os.name == "nt":
+            if version_autorizada is not None:
+                if not revisar_archivo(ruta, version_autorizada):
+                    raise ValueError(f"La versión que se iba a actualizar ya no está en {ruta}.")
+                os.replace(borrador, ruta)
+            elif os.name == "nt":
                 os.rename(borrador, ruta)
             else:
                 os.link(borrador, ruta)
@@ -148,7 +168,7 @@ def instalar_referencias(destino, contenido, apertura):
         try:
             info = ruta.lstat()
         except FileNotFoundError:
-            guardar_nuevo(ruta, contenido)
+            guardar_archivo(ruta, contenido)
             continue
         if (not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
                 and stat.S_ISREG(info.st_mode) and info.st_size == len(contenido)
@@ -157,7 +177,7 @@ def instalar_referencias(destino, contenido, apertura):
         print(f"Se conservó {nombre}. {apertura}")
 
 
-def instalar(argumento, entradas_locales=False):
+def instalar(argumento, entradas_locales=False, actualizar_metodo=False):
     indicada = Path(argumento).expanduser()
     if not str(argumento).strip() or ".." in indicada.parts:
         raise ValueError("Indicá una ruta directa a la carpeta privada del equipo.")
@@ -185,10 +205,10 @@ def instalar(argumento, entradas_locales=False):
 
     with turno_de_instalacion(destino):
         destino.mkdir(parents=True, exist_ok=True)
-        return instalar_en_carpeta(destino, entradas_locales)
+        return instalar_en_carpeta(destino, entradas_locales, actualizar_metodo)
 
 
-def instalar_en_carpeta(destino, entradas_locales):
+def instalar_en_carpeta(destino, entradas_locales, actualizar_metodo):
     originales = [p for p in destino.iterdir() if p.name not in (".claude", ".codex") or tipo(p) != "carpeta"]
     kit = destino / PRODUCTO
     anterior = destino / KIT_ANTERIOR
@@ -210,6 +230,8 @@ def instalar_en_carpeta(destino, entradas_locales):
         if clase_guia != "archivo":
             raise ValueError(f"Se esperaba un archivo en {leeme}.")
         guia = leeme.read_bytes()
+        if kit != anterior and guia in [(GUIA_PUBLICADA + cuerpo).encode() for cuerpo in (GUIA_NUEVA, GUIA_EXISTENTE)]:
+            guias = [(GUIA_PUBLICADA + cuerpo).encode() for cuerpo in (GUIA_NUEVA, GUIA_EXISTENTE)]
         if guia not in guias:
             raise ValueError(f"Conflicto en {leeme}. Conservá tu guía y revisá las diferencias.")
     else:
@@ -217,17 +239,21 @@ def instalar_en_carpeta(destino, entradas_locales):
         solo_kit_vacio = originales == [kit] and not any(kit.iterdir())
         guia = guias[0] if not originales or solo_kit_vacio else guias[1]
 
+    version_autorizada = None
     if clase_guia == "archivo" and tipo(metodo) == "archivo":
         instalado = metodo.read_bytes()
         if instalado != contenido and hashlib.sha256(instalado.replace(b"\r\n", b"\n")).hexdigest() in METODOS_ANTERIORES:
-            print("Se conservó tu versión anterior del método. Podés comparar tu copia con PROMPT.md.")
-            contenido = instalado
-    metodo_completo = revisar_archivo(metodo, contenido)
+            if actualizar_metodo:
+                version_autorizada = instalado
+            else:
+                print("Se conservó tu versión anterior del método. Para actualizarla, usá --actualizar-metodo.")
+                contenido = instalado
+    metodo_completo = version_autorizada is not None or revisar_archivo(metodo, contenido)
 
     kit.mkdir(exist_ok=True)
     # La guía declara el modo de instalación. El método completo indica que el
     # alta terminó, incluso si la persona cambió luego la ubicación de la bitácora.
-    guardar_nuevo(leeme, guia)
+    guardar_archivo(leeme, guia)
     if guia == guias[0] and not metodo_completo:
         bitacora = destino / NOMBRE_BITACORA
         if tipo(bitacora) == "carpeta":
@@ -241,10 +267,12 @@ def instalar_en_carpeta(destino, entradas_locales):
                 raise ValueError(f"Conflicto en {ruta}.")
             ruta.mkdir(exist_ok=True)
         if not bitacora.exists():
-            guardar_nuevo(bitacora, BITACORA.encode())
-    guardar_nuevo(metodo, contenido)
+            guardar_archivo(bitacora, BITACORA.encode())
+    guardar_archivo(metodo, contenido, version_autorizada)
+    if version_autorizada is not None:
+        print(f"Método actualizado en {metodo}.")
     en_repo = any(os.path.lexists(ruta / ".git") for ruta in (destino, *destino.parents))
-    apertura = f"En el chat de esta carpeta, escribí: «Leé {kit.name}/metodo.md y {kit.name}/LEEME.md y arranquemos»."
+    apertura = f"El archivo para agregar como fuente del proyecto está en {kit.name}/metodo.md. La guía está en {kit.name}/LEEME.md."
     if entradas_locales or (guia == guias[0] and not en_repo):
         referencia = REFERENCIA_ANTERIOR if kit == anterior else REFERENCIA
         instalar_referencias(destino, referencia.encode(), apertura)
@@ -258,12 +286,14 @@ def main():
     parser.add_argument("destino", metavar="DESTINO", help="Carpeta privada donde trabaja tu equipo")
     parser.add_argument("--entradas-locales", action="store_true",
                         help="Agregar AGENTS.md y CLAUDE.md en una carpeta preexistente que dedicás a fundraising.")
+    parser.add_argument("--actualizar-metodo", action="store_true",
+                        help="Actualizar una copia anterior reconocida del método que distribuyó este proyecto.")
     try:
         opciones = parser.parse_args()
-        guia = instalar(opciones.destino, opciones.entradas_locales)
+        guia = instalar(opciones.destino, opciones.entradas_locales, opciones.actualizar_metodo)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Instalación detenida. {error}\n")
-    print(f"{PRODUCTO} listo. Abrí {guia}")
+    print(f"{PRODUCTO} listo en {guia.parent.parent}.")
 
 
 if __name__ == "__main__":

@@ -38,10 +38,11 @@ class Instalacion(unittest.TestCase):
         self.assertEqual(metodo.read_bytes(), (RAIZ / "PROMPT.md").read_bytes())
         self.assertIn("Fuentes/", guia.read_text(encoding="utf8"))
         self.assertIn("primer control", equipo.read_text(encoding="utf8"))
+        self.assertIn("## Acuerdo de trabajo del equipo", equipo.read_text(encoding="utf8"))
         equipo.write_bytes(b"El equipo eligio la conciliacion.")
         entradas = [self.destino / nombre for nombre in ("AGENTS.md", "CLAUDE.md")]
         for entrada in entradas:
-            self.assertIn("Abrí mi sistema operativo para fundraisers", entrada.read_text(encoding="utf8"))
+            self.assertIn("Acuerdo de trabajo del equipo", entrada.read_text(encoding="utf8"))
             self.assertIn("Sistema operativo para fundraisers/metodo.md", entrada.read_text(encoding="utf8"))
             self.assertIn("bitácora vigente", entrada.read_text(encoding="utf8"))
         fechas = {p: p.stat().st_mtime_ns for p in (equipo, metodo, guia, *entradas)}
@@ -177,7 +178,7 @@ class Instalacion(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("git"), "Requiere Git para ejecutar los instaladores históricos.")
     def test_compatibilidad_con_instalaciones_publicadas(self):
-        for revision in ("7d1d1e8", "28d64a4"):
+        for revision in ("7d1d1e8", "28d64a4", "eb6a9c6"):
             with self.subTest(revision=revision):
                 antiguo = self.base / ("kit-" + revision)
                 antiguo.mkdir()
@@ -190,13 +191,26 @@ class Instalacion(unittest.TestCase):
                 subprocess.run([sys.executable, str(antiguo / "instalar.py"), str(destino)],
                                check=True, capture_output=True)
                 (destino / "Bitácora de fundraising.md").write_bytes(b"Acuerdos vigentes del equipo.")
+                carpeta_kit = "Sistema operativo para fundraisers" if revision == "eb6a9c6" else "Oficina IA"
+                metodo = destino / carpeta_kit / "metodo.md"
                 antes = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in destino.rglob("*") if p.is_file()}
                 resultado = ejecutar(destino)
                 self.assertEqual(resultado.returncode, 0, resultado.stderr)
-                self.assertFalse((destino / "Sistema operativo para fundraisers").exists())
+                otro_nombre = "Oficina IA" if revision == "eb6a9c6" else "Sistema operativo para fundraisers"
+                self.assertFalse((destino / otro_nombre).exists())
                 self.assertEqual({p: (p.read_bytes(), p.stat().st_mtime_ns) for p in antes}, antes)
                 for nombre in ("AGENTS.md", "CLAUDE.md"):
-                    self.assertIn("Oficina IA/metodo.md", (destino / nombre).read_text(encoding="utf8"))
+                    self.assertIn(carpeta_kit + "/metodo.md", (destino / nombre).read_text(encoding="utf8"))
+                actualizar = [*COMANDO, "--actualizar-metodo", str(destino)]
+                resultado = subprocess.run(actualizar, capture_output=True)
+                self.assertEqual(resultado.returncode, 0, resultado.stderr)
+                self.assertEqual(metodo.read_bytes(), (RAIZ / "PROMPT.md").read_bytes())
+                for p, estado in antes.items():
+                    if p != metodo:
+                        self.assertEqual((p.read_bytes(), p.stat().st_mtime_ns), estado)
+                metodo.write_bytes(b"Nuestro metodo local editado.")
+                self.assertNotEqual(subprocess.run(actualizar, capture_output=True).returncode, 0)
+                self.assertEqual(metodo.read_bytes(), b"Nuestro metodo local editado.")
 
 
 if __name__ == "__main__":
