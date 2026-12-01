@@ -14,5 +14,7 @@ La organización conserva sus fuentes originales en **Fuentes**, su contexto, de
 - [Guía para aprender](docs/aprender.md)
 - [Guía para enseñar en 20 minutos](docs/ensenar.md)
 - [Caso ficticio para practicar](caso/README.md)
+- [Evidencia del ensayo en Drive](evidencia/recorrido.md)
+- [Comprobación de reanudación con REA](evidencia/rea/README.md)
 
 El acceso a Drive depende de la cuenta, la ubicación del archivo y las acciones habilitadas. Comprobá lectura y escritura por separado en la carpeta de trabajo. [Proyectos de ChatGPT](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) · [App Google Drive y permisos](https://help.openai.com/en/articles/10929079-google-drive-app-and-setup-in-chatgpt)

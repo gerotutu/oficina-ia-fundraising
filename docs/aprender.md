@@ -22,7 +22,9 @@ Empezá con una decisión de esta semana. Por ejemplo, elegir entre preparar un 
 
 Si ChatGPT no puede escribir, abrí Drive. Usá **Nuevo → Documentos de Google** dentro de la carpeta acordada, pegá el texto y compartí el enlace en el chat. Guardá la pieza en `Entregables` y anotá su enlace en **Bitácora de fundraising**, en la raíz de trabajo. Conservá el enlace de la bitácora al actualizarla. Si tampoco tenés permiso de edición en Drive, pedile el guardado a quien administra la carpeta.
 
-Otro día, abrí el mismo Proyecto y pedí retomar por **Bitácora de fundraising**. Si no se abre desde el chat, pegá su enlace o adjuntá la versión vigente. Verificá que el chat recupere la decisión y el próximo paso.
+Si el chat informa un guardado incierto, buscá primero el documento por nombre e identificador en Drive. Si lo encontrás y el contenido está completo, pasale ese enlace para seguir con la misma pieza.
+
+Otro día, abrí el mismo Proyecto y pedí retomar por **Bitácora de fundraising**. Verificá que el chat lea el documento vigente en Drive. Si cita una copia anterior de las fuentes del Proyecto, pasale el enlace del Google Doc original y pedile leerlo directamente. Si falla la lectura, adjuntá la versión vigente. Confirmá que recuperó la decisión, el enlace de la pieza y el próximo paso.
 
 ## Si trabajás desde tu computadora
 

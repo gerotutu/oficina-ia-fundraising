@@ -4,7 +4,7 @@ La práctica termina cuando alguien puede abrir la pieza en Drive, señalar de d
 
 ## Antes de la clase
 
-Armá una carpeta de Drive con los archivos ficticios de **Asociación Patio Abierto del Sur**. Agregala como fuente a un Proyecto privado de práctica. Probá lectura y escritura por separado con un documento ficticio. Si el chat carece de escritura, abrí la carpeta de Drive con una cuenta editora para mostrar el guardado manual. [Proyectos en ChatGPT](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) · [Acciones de Google Drive](https://help.openai.com/en/articles/10929079-google-drive-app-and-setup-in-chatgpt)
+Armá una carpeta de Drive para el [caso ficticio](../caso/README.md). Dentro de `Fuentes`, copiá los textos S01, S02 y S03 a tres Documentos de Google y subí el WAV. Agregá la carpeta de trabajo como fuente a un Proyecto privado de práctica. Probá lectura y escritura por separado con un documento ficticio. Si el chat carece de escritura, abrí Drive con una cuenta editora para mostrar el guardado manual. [Proyectos en ChatGPT](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) · [Acciones de Google Drive](https://help.openai.com/en/articles/10929079-google-drive-app-and-setup-in-chatgpt)
 
 | Minutos | Qué hacés con el grupo |
 | --- | --- |
