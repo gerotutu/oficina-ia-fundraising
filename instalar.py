@@ -1,6 +1,8 @@
 """Instala el método de la oficina en una carpeta privada. Requiere Python 3.8+."""
 
 import argparse
+from contextlib import contextmanager
+import hashlib
 import os
 from pathlib import Path
 import stat
@@ -40,6 +42,27 @@ Estado inicial · Falta elegir la primera decisión con el equipo.
 Al confirmar el primer control, registrá fecha, ID de trabajo, revisión y qué
 decidió la persona. Usá rutas relativas o enlaces para volver a abrir las fuentes.
 """
+
+
+@contextmanager
+def turno_de_instalacion(destino):
+    """Los procesos del mismo usuario comparten un bloqueo liberado por el sistema operativo."""
+    identidad = os.path.normcase(str(destino)).encode("utf8")
+    marca = Path(tempfile.gettempdir()) / ("oficina-ia-" + hashlib.sha256(identidad).hexdigest() + ".lock")
+    if tipo(marca) == "carpeta":
+        raise ValueError(f"No se pudo reservar un turno de instalación en {marca}.")
+    flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(marca, flags, 0o600)
+    try:
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(fd, msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
 
 
 def tipo(ruta):
@@ -104,18 +127,33 @@ def instalar(argumento):
         reservada = getattr(os.path, "isreserved", lambda nombre: Path(nombre).is_reserved())
         if destino.drive.startswith("\\\\") or any(reservada(p) or ":" in p for p in destino.parts[1:]):
             raise ValueError("Elegí una carpeta local con un nombre de directorio válido.")
+        sistema = [Path(os.environ[k]) for k in ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData")
+                   if os.environ.get(k)]
+    else:
+        sistema = [Path(p) for p in ("/bin", "/boot", "/dev", "/etc", "/proc", "/sbin", "/sys", "/usr", "/System")]
+    if any(destino == p or p in destino.parents for p in sistema):
+        raise ValueError("La carpeta de la oficina tiene que estar fuera de los directorios del sistema.")
     for ruta in [*reversed(destino.parents), destino]:
         if tipo(ruta) == "archivo":
             raise ValueError(f"Se esperaba una carpeta en {ruta}.")
+        if ((ruta / ".git").exists() and (ruta / "PROMPT.md").is_file()
+                and (ruta / "evidencia" / "rea" / "fixture" / "reanudar.js").is_file()):
+            raise ValueError("Esta ubicación parece un checkout del kit. Elegí la carpeta privada de la oficina.")
 
-    originales = list(destino.iterdir()) if destino.is_dir() else []
+    with turno_de_instalacion(destino):
+        destino.mkdir(parents=True, exist_ok=True)
+        return instalar_en_carpeta(destino)
+
+
+def instalar_en_carpeta(destino):
+    originales = [p for p in destino.iterdir() if p.name not in (".claude", ".codex") or tipo(p) != "carpeta"]
     kit = destino / "Oficina IA"
     if tipo(kit) == "archivo":
         raise ValueError(f"Conflicto en {kit}. Se necesita una carpeta para el método.")
     metodo = kit / "metodo.md"
     leeme = kit / "LEEME.md"
     contenido = (REPO / "PROMPT.md").read_bytes()
-    revisar_archivo(metodo, contenido)
+    metodo_completo = revisar_archivo(metodo, contenido)
     guias = [GUIA_NUEVA.encode(), GUIA_EXISTENTE.encode()]
     clase_guia = tipo(leeme)
     if clase_guia is not None:
@@ -125,21 +163,29 @@ def instalar(argumento):
         if guia not in guias:
             raise ValueError(f"Conflicto en {leeme}. Conservá tu guía y revisá las diferencias.")
     else:
-        guia = guias[0] if not originales else guias[1]
+        # El directorio vacío del kit puede quedar si se interrumpió su creación.
+        solo_kit_vacio = originales == [kit] and not any(kit.iterdir())
+        guia = guias[0] if not originales or solo_kit_vacio else guias[1]
 
-    destino.mkdir(parents=True, exist_ok=True)
     kit.mkdir(exist_ok=True)
-    # Un traspaso posterior puede haber cambiado los nombres que usa el equipo.
-    # Sólo el alta en una carpeta vacía crea materiales del fundraiser.
-    if not originales:
+    # La guía declara el modo de instalación. El método completo indica que el
+    # alta terminó, incluso si la persona cambió luego la ubicación de la bitácora.
+    guardar_nuevo(leeme, guia)
+    if guia == guias[0] and not metodo_completo:
+        bitacora = destino / NOMBRE_BITACORA
+        if tipo(bitacora) == "carpeta":
+            raise ValueError(f"Conflicto en {bitacora}.")
+        admitidos = {kit, bitacora, destino / "Entregables", destino / "Fuentes"}
+        if not bitacora.exists() and any(p not in admitidos for p in originales):
+            raise ValueError("Hay documentos nuevos desde el inicio del alta. Ubicá la bitácora antes de reintentar.")
         for nombre in ("Fuentes", "Entregables"):
             ruta = destino / nombre
             if tipo(ruta) == "archivo":
                 raise ValueError(f"Conflicto en {ruta}.")
             ruta.mkdir(exist_ok=True)
-        guardar_nuevo(destino / NOMBRE_BITACORA, BITACORA.encode())
+        if not bitacora.exists():
+            guardar_nuevo(bitacora, BITACORA.encode())
     guardar_nuevo(metodo, contenido)
-    guardar_nuevo(leeme, guia)
     return leeme
 
 

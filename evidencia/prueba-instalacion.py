@@ -1,5 +1,6 @@
 """Pruebas con carpetas ficticias. Ejecutar con python evidencia/prueba-instalacion.py."""
 
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -68,7 +69,14 @@ class Instalacion(unittest.TestCase):
         self.assertEqual(metodo.read_bytes(), b"Metodo personalizado.")
 
     def test_destinos_peligrosos(self):
-        for ruta in [Path(self.base.anchor), RAIZ, RAIZ / "oficina-privada", self.base / ".." / "oficina"]:
+        clon = self.base / "Otro checkout"
+        (clon / ".git").mkdir(parents=True)
+        (clon / "PROMPT.md").touch()
+        muestra = clon / "evidencia" / "rea" / "fixture" / "reanudar.js"
+        muestra.parent.mkdir(parents=True)
+        muestra.touch()
+        sistema = Path(os.environ["SystemRoot"]) if os.name == "nt" else Path("/etc")
+        for ruta in [Path(self.base.anchor), RAIZ, RAIZ / "oficina-privada", self.base / ".." / "oficina", clon, sistema]:
             with self.subTest(ruta=ruta):
                 self.assertNotEqual(ejecutar(ruta).returncode, 0)
 
@@ -81,6 +89,42 @@ class Instalacion(unittest.TestCase):
             self.skipTest("El host no permite crear enlaces simbólicos.")
         self.assertNotEqual(ejecutar(self.destino / "proyecto").returncode, 0)
         self.assertEqual(list(fuera.iterdir()), [])
+
+    def test_carpetas_de_sesion_y_repo_preexistente(self):
+        for cliente in (".claude", ".codex"):
+            carpeta = self.base / cliente[1:]
+            (carpeta / cliente).mkdir(parents=True)
+            privado = carpeta / cliente / "preferencias.txt"
+            privado.write_bytes(b"datos del cliente local")
+            self.assertEqual(ejecutar(carpeta).returncode, 0)
+            self.assertTrue((carpeta / "Bitácora de fundraising.md").is_file())
+            self.assertEqual(privado.read_bytes(), b"datos del cliente local")
+        (self.destino / ".git").mkdir(parents=True)
+        self.instalar()
+        self.assertEqual({p.name for p in self.destino.iterdir()}, {".git", "Oficina IA"})
+
+    def test_reintento_de_alta_incompleta_y_bitacora_reubicada(self):
+        self.instalar()
+        metodo = self.destino / "Oficina IA" / "metodo.md"
+        bitacora = self.destino / "Bitácora de fundraising.md"
+        metodo.unlink()
+        bitacora.unlink()
+        (self.destino / "Entregables").rmdir()
+        self.instalar()
+        self.assertTrue(bitacora.is_file())
+        self.assertTrue((self.destino / "Entregables").is_dir())
+        bitacora.rename(self.destino / "Acuerdos.md")
+        self.instalar()
+        self.assertFalse(bitacora.exists())
+
+    def test_altas_concurrentes(self):
+        procesos = [subprocess.Popen([*COMANDO, str(self.destino)], stdout=subprocess.PIPE,
+                                     stderr=subprocess.PIPE) for _ in range(4)]
+        for proceso in procesos:
+            _, error = proceso.communicate(timeout=25)
+            self.assertEqual(proceso.returncode, 0, error)
+        self.assertIn("Fuentes/", (self.destino / "Oficina IA" / "LEEME.md").read_text(encoding="utf8"))
+        self.assertTrue((self.destino / "Bitácora de fundraising.md").is_file())
 
 
 if __name__ == "__main__":
